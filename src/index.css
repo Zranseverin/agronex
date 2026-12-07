@@ -1,0 +1,34 @@
+﻿@import "tailwindcss";
+
+@theme {
+  --color-brand: #2000ad;
+  --color-brand-dark: #160078;
+  --color-brand-soft: #f0edff;
+  --color-accent: #ffa51f;
+  --color-accent-dark: #995400;
+  --color-accent-soft: #fff6e6;
+  --color-surface: #f8f7fc;
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+}
+
+@layer base {
+  body { margin: 0; min-width: 320px; overflow-wrap: break-word; }
+  :root { font-family: var(--font-sans); color-scheme: light; }
+}
+
+@media (max-height: 600px) {
+  .auth-screen {
+    align-items: flex-start;
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+  .auth-card {
+    padding-block: 1.25rem;
+  }
+}
+
+@layer components {
+  .ag-input {
+    @apply min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-brand focus:outline-2 focus:outline-brand aria-invalid:border-red-600;
+  }
+}
+

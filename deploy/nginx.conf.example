@@ -1,0 +1,27 @@
+# Replace the domain and root, then include this server in your Nginx setup.
+# Configure HTTPS for your domain before exposing the production application.
+server {
+    listen 80;
+    server_name agronex.example.com;
+    root /var/www/agronex;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # Replace with a proxy_pass to the real backend when it exists.
+    location /api/ {
+        default_type application/json;
+        return 503 '{"message":"API indisponible"}';
+    }
+}

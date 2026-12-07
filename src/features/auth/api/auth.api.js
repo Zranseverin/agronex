@@ -1,0 +1,18 @@
+import { apiClient } from '../../../api/client';
+import { endpoints } from '../../../api/endpoints';
+
+export const authApi = {
+  login: ({ email, password, remember }) => apiClient.post(endpoints.auth.login, {
+    email,
+    password,
+    remember,
+  }),
+  me: () => apiClient.get(endpoints.auth.me),
+  logout: () => apiClient.post(endpoints.auth.logout),
+  forgotPassword: ({ email }) => apiClient.post(endpoints.auth.forgotPassword, { email }),
+  resetPassword: ({ token, password, password_confirmation }) => apiClient.post(endpoints.auth.resetPassword, {
+    token,
+    password,
+    password_confirmation,
+  }),
+};
