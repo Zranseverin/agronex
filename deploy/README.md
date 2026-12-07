@@ -10,13 +10,7 @@ Créez un utilisateur dédié, par exemple `deploy`, et un répertoire réservé
 
 Créez une paire de clés SSH dédiée au déploiement. Ajoutez la clé publique dans `~deploy/.ssh/authorized_keys` sur le serveur. La clé privée va uniquement dans les secrets GitHub, jamais dans le dépôt. Si la clé est protégée par une phrase secrète, ajoutez celle-ci dans `SSH_PASSPHRASE` : le workflow déverrouille la clé dans un agent SSH temporaire, arrêté à la fin du déploiement.
 
-Récupérez la clé d’hôte SSH du serveur depuis un accès de confiance, puis vérifiez son empreinte auprès de votre hébergeur. Le secret `SSH_KNOWN_HOSTS` doit contenir la ligne complète au format OpenSSH :
-
-```text
-serveur.example.com ssh-ed25519 AAAA...clé-publique-du-serveur...
-```
-
-Avec un port différent de 22, utilisez `[serveur.example.com]:2222` à la place du nom seul. Cette clé d’hôte est différente de la clé de l’utilisateur `deploy`.
+La clé d’hôte du serveur est acceptée automatiquement à la première connexion de chaque exécution (`StrictHostKeyChecking accept-new`), puis conservée dans un fichier temporaire pour les transferts suivants. Elle n’est pas vérifiée par rapport à une empreinte préconfigurée et n’est pas conservée entre deux exécutions.
 
 ## 2. Configurer GitHub
 
@@ -30,7 +24,6 @@ Secrets obligatoires :
 | `SSH_USER` | Utilisateur SSH dédié, par exemple `deploy` |
 | `SSH_PRIVATE_KEY` | Clé privée complète, avec ses lignes BEGIN/END |
 | `SSH_PASSPHRASE` | Phrase secrète de la clé privée ; facultatif si la clé n’est pas chiffrée |
-| `SSH_KNOWN_HOSTS` | Clé publique d’hôte vérifiée, au format known_hosts |
 
 Variables :
 

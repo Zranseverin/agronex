@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS DEPLOY_PATH; do
+for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY DEPLOY_PATH; do
   if [[ -z "${!name:-}" ]]; then
     printf 'Missing deployment setting: %s\n' "$name" >&2
     exit 1
@@ -31,7 +31,7 @@ cleanup() {
 }
 trap cleanup EXIT
 printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > "$ssh_dir/key"
-printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+touch "$ssh_dir/known_hosts"
 
 # Unlock the key in a dedicated agent; never write the passphrase to disk.
 cat > "$ssh_dir/askpass" <<'ASKPASS'
@@ -58,7 +58,7 @@ Host agronex-deploy
   Port $SSH_PORT
   IdentityFile "$ssh_dir/key"
   UserKnownHostsFile "$ssh_dir/known_hosts"
-  StrictHostKeyChecking yes
+  StrictHostKeyChecking accept-new
   IdentitiesOnly yes
   BatchMode yes
   ConnectTimeout 15
