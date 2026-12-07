@@ -37,6 +37,31 @@ jobs:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
       - name: Check performance budgets
         run: npm run check:performance
+      - name: Save production build for tests
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: production-dist
+          path: dist/
       - name: Install test browser
         run: npx playwright install --with-deps chromium
       - name: Test production build on desktop, mobile, tablet and landscape
@@ -50,16 +75,9 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
-      - name: Save verified production build
-        uses: actions/upload-artifact@v7
-        with:
-          name: production-dist
-          path: dist/
-          if-no-files-found: error
-          retention-days: 7
 
   deploy:
-    needs: verify
+    needs: [verify, test]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: production

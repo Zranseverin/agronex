@@ -1,8 +1,8 @@
 # Déploiement SSH avec GitHub Actions
 
-Le workflow `.github/workflows/deploy.yml` vérifie chaque push et pull request vers `main`, ainsi que les lancements manuels. Le job `verify` installe les dépendances avec `npm ci`, lance ESLint, vérifie la syntaxe Bash, compile le frontend, contrôle les budgets de taille puis teste les parcours d’authentification dans Chromium sur quatre formats d’écran. Les API sont simulées : ces tests ne vérifient pas le futur backend.
+Le workflow `.github/workflows/deploy.yml` vérifie chaque push et pull request vers `main`, ainsi que les lancements manuels. Le job `verify` installe les dépendances avec `npm ci`, lance ESLint, vérifie la syntaxe Bash, compile le frontend et contrôle les budgets de taille. Ensuite, le job `test` récupère ce build et vérifie les parcours d’authentification dans Chromium sur quatre formats d’écran. Il ouvre et recharge aussi chaque page pour détecter les erreurs JavaScript, les erreurs de console et les fichiers manquants. Les API sont simulées : ces tests ne vérifient pas le futur backend.
 
-Le job `deploy` dépend de la réussite de toutes ces vérifications. Il récupère exactement le build testé depuis un artefact et le transfère via SSH/rsync, uniquement depuis `main` hors pull request. Le rapport Playwright et le build sont conservés 7 jours dans les artefacts GitHub Actions. Les déploiements sont exécutés un à la fois.
+Le job `deploy` dépend de la réussite des deux jobs `verify` et `test`. Il récupère exactement le build testé depuis un artefact et le transfère via SSH/rsync, uniquement depuis `main` hors pull request. Le rapport Playwright et le build sont conservés 7 jours dans les artefacts GitHub Actions. Les déploiements sont exécutés un à la fois.
 
 ## 1. Préparer le serveur Linux
 
