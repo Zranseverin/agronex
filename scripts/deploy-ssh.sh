@@ -17,12 +17,39 @@ SSH_PORT="${SSH_PORT:-22}"
 
 command -v ssh >/dev/null
 command -v rsync >/dev/null
+command -v ssh-agent >/dev/null
+command -v ssh-add >/dev/null
 
 umask 077
 ssh_dir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/agronex-ssh.XXXXXX")"
-trap 'rm -rf -- "$ssh_dir"' EXIT
+agent_started=false
+cleanup() {
+  if [[ "$agent_started" == true ]]; then
+    ssh-agent -k >/dev/null 2>&1 || true
+  fi
+  rm -rf -- "$ssh_dir"
+}
+trap cleanup EXIT
 printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > "$ssh_dir/key"
 printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+
+# Unlock the key in a dedicated agent; never write the passphrase to disk.
+cat > "$ssh_dir/askpass" <<'ASKPASS'
+#!/usr/bin/env sh
+printf '%s\n' "${SSH_PASSPHRASE:-}"
+ASKPASS
+chmod 700 "$ssh_dir/askpass"
+eval "$(ssh-agent -s)" >/dev/null
+agent_started=true
+export SSH_ASKPASS="$ssh_dir/askpass"
+export SSH_ASKPASS_REQUIRE=force
+export DISPLAY=agronex-deploy:0
+export SSH_PASSPHRASE="${SSH_PASSPHRASE:-}"
+if ! ssh-add "$ssh_dir/key" </dev/null >/dev/null 2>&1; then
+  echo 'Unable to load SSH_PRIVATE_KEY. Check the key and SSH_PASSPHRASE.' >&2
+  exit 1
+fi
+unset SSH_PASSPHRASE SSH_ASKPASS SSH_ASKPASS_REQUIRE
 
 cat > "$ssh_dir/config" <<EOF
 Host agronex-deploy

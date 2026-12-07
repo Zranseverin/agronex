@@ -8,7 +8,7 @@ Le serveur doit disposer d’OpenSSH, de rsync et d’un serveur HTTP. Node.js n
 
 Créez un utilisateur dédié, par exemple `deploy`, et un répertoire réservé au frontend, par exemple `/var/www/agronex`. Le répertoire doit exister, être accessible en écriture à `deploy` et lisible par le serveur HTTP. N’utilisez pas le répertoire du backend.
 
-Créez une paire de clés SSH dédiée au déploiement (sans phrase secrète pour ce workflow). Ajoutez la clé publique dans `~deploy/.ssh/authorized_keys` sur le serveur. La clé privée va uniquement dans les secrets GitHub, jamais dans le dépôt.
+Créez une paire de clés SSH dédiée au déploiement. Ajoutez la clé publique dans `~deploy/.ssh/authorized_keys` sur le serveur. La clé privée va uniquement dans les secrets GitHub, jamais dans le dépôt. Si la clé est protégée par une phrase secrète, ajoutez celle-ci dans `SSH_PASSPHRASE` : le workflow déverrouille la clé dans un agent SSH temporaire, arrêté à la fin du déploiement.
 
 Récupérez la clé d’hôte SSH du serveur depuis un accès de confiance, puis vérifiez son empreinte auprès de votre hébergeur. Le secret `SSH_KNOWN_HOSTS` doit contenir la ligne complète au format OpenSSH :
 
@@ -29,6 +29,7 @@ Secrets obligatoires :
 | `SSH_HOST` | Nom DNS ou adresse IPv4 du serveur |
 | `SSH_USER` | Utilisateur SSH dédié, par exemple `deploy` |
 | `SSH_PRIVATE_KEY` | Clé privée complète, avec ses lignes BEGIN/END |
+| `SSH_PASSPHRASE` | Phrase secrète de la clé privée ; facultatif si la clé n’est pas chiffrée |
 | `SSH_KNOWN_HOSTS` | Clé publique d’hôte vérifiée, au format known_hosts |
 
 Variables :
