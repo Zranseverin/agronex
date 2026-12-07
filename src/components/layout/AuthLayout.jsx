@@ -1,7 +1,7 @@
 ﻿import ImageCarousel from '../common/ImageCarousel';
-import cacaoImage from '../../assets/cacao.png';
+import cacaoImage from '../../assets/cacao.webp';
 import Logo from '../common/Logo';
-import cafeImage from '../../assets/cafe.png';
+import cafeImage from '../../assets/cafe.webp';
 
 export default function AuthLayout({ children }) {
   return (

@@ -25,7 +25,7 @@ export default function ImageCarousel({ images, children, background = false }) 
       <div className="absolute inset-0 flex transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ transform: `translateX(-${active * 100}%)` }}>
         {images.map((image, index) => (
           <div key={image.src} aria-hidden={index !== active} aria-roledescription="diapositive" aria-label={`${index + 1} sur ${images.length}`} className="h-full w-full shrink-0">
-            <img src={image.src} alt={background ? '' : image.alt} className={`h-full w-full object-cover ${background ? 'scale-105 blur-[3px]' : ''}`} />
+            <img src={image.src} alt={background ? '' : image.alt} decoding="async" fetchPriority={index === 0 ? 'high' : 'low'} className={`h-full w-full object-cover ${background ? 'scale-105 blur-[3px]' : ''}`} />
           </div>
         ))}
       </div>

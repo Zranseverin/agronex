@@ -1,6 +1,8 @@
 # Déploiement SSH avec GitHub Actions
 
-Le workflow `.github/workflows/deploy.yml` installe les dépendances avec `npm ci`, lance ESLint, compile le frontend et transfère `dist/` via SSH/rsync. Il se déclenche sur un push sur `main` ou manuellement depuis Actions (branche `main`). Les déploiements sont exécutés un à la fois.
+Le workflow `.github/workflows/deploy.yml` vérifie chaque push et pull request vers `main`, ainsi que les lancements manuels. Le job `verify` installe les dépendances avec `npm ci`, lance ESLint, vérifie la syntaxe Bash, compile le frontend, contrôle les budgets de taille puis teste les parcours d’authentification dans Chromium sur quatre formats d’écran. Les API sont simulées : ces tests ne vérifient pas le futur backend.
+
+Le job `deploy` dépend de la réussite de toutes ces vérifications. Il récupère exactement le build testé depuis un artefact et le transfère via SSH/rsync, uniquement depuis `main` hors pull request. Le rapport Playwright et le build sont conservés 7 jours dans les artefacts GitHub Actions. Les déploiements sont exécutés un à la fois.
 
 ## 1. Préparer le serveur Linux
 
@@ -33,7 +35,7 @@ Variables :
 | `SSH_PORT` | Facultatif : `22` par défaut |
 | `VITE_API_BASE_URL` | Facultatif : `/api` par défaut, ou URL publique de l’API |
 
-Les variables `VITE_*` sont incorporées au JavaScript public à la compilation : elles ne doivent contenir aucun secret. Une modification nécessite un nouveau déploiement.
+Configurez `VITE_API_BASE_URL` comme variable du dépôt, car la compilation du job `verify` est exécutée avant l’accès à l’environnement `production`. Les variables `VITE_*` sont incorporées au JavaScript public à la compilation : elles ne doivent contenir aucun secret. Une modification nécessite un nouveau déploiement.
 
 ## 3. Configurer le domaine
 
@@ -48,5 +50,22 @@ Publiez le projet dans votre dépôt GitHub, y compris `package-lock.json`, `.gi
 Les assets sont envoyés avant `index.html`. Les anciens assets sont conservés pour les sessions ouvertes ; aucun fichier distant n’est supprimé automatiquement. Prévoyez leur nettoyage périodique selon votre politique de conservation. Le transfert ne constitue pas un système de releases avec rollback automatique.
 
 Après le premier déploiement, ouvrez le domaine, actualisez `/login` directement et vérifiez les images et le favicon. Les formulaires d’authentification nécessitent toujours le futur backend.
+
+## Vérifications locales et performances
+
+```sh
+npm ci
+npx playwright install chromium
+npm run lint
+npm run build
+npm run check:performance
+npm test
+```
+
+Playwright teste le build de production via `vite preview` : il faut compiler avant `npm test`. Les formats sont 320×640, 667×375, 768×1024 et 1440×900. `npm run test:report` ouvre le dernier rapport.
+
+Les photos de fond sont livrées en WebP. `npm run optimize:images` permet de les régénérer depuis les PNG sources. Les pages de récupération et de réinitialisation sont chargées à la demande. L’exemple Nginx active gzip pour les textes et conserve les assets versionnés en cache.
+
+`npm run check:performance` bloque les régressions au-delà de 160 Kio de JavaScript compressé, 12 Kio de CSS compressé ou 300 Kio d’images dans `dist/assets`. Ces budgets mesurent la taille des fichiers, pas le temps de chargement réel sur un réseau mobile. Il faut appliquer la configuration Nginx sur le serveur pour activer sa compression et son cache.
 
 Référence : [configuration des secrets GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
