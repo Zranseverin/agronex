@@ -1,0 +1,21 @@
+const SESSION_KEY = 'agronex.auth';
+
+export function saveSession(data) {
+  if (!data?.access_token || data.token_type?.toLowerCase() !== 'bearer' || !data.user || !(data.expires_in > 0)) {
+    throw new Error('Réponse de connexion invalide.');
+  }
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+    accessToken: data.access_token,
+    user: data.user,
+    expiresAt: Date.now() + data.expires_in * 1000,
+  }));
+}
+
+export function getAccessToken() {
+  try {
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+    if (session?.expiresAt > Date.now()) return session.accessToken;
+  } catch { /* Une session illisible doit être renouvelée. */ }
+  sessionStorage.removeItem(SESSION_KEY);
+  return null;
+}

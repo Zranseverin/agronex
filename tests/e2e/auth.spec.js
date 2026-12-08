@@ -10,7 +10,7 @@ test('connexion : validation et affichage du mot de passe', async ({ page }) => 
   await expect(page.locator('#password')).toHaveAttribute('type', 'text');
 });
 
-test('la connexion exige la confirmation de session du serveur', async ({ page }) => {
+test('une réponse sans jeton ne permet pas la connexion', async ({ page }) => {
   await page.route('**/auth/login', route => route.fulfill({ json: { ok: true } }));
   await page.route('**/auth/me', route => route.fulfill({ status: 401, json: { message: 'Unauthorized' } }));
   await page.goto('/login');
@@ -21,14 +21,42 @@ test('la connexion exige la confirmation de session du serveur', async ({ page }
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test('connexion confirmée : ouverture du tableau de bord', async ({ page }) => {
-  await page.route('**/auth/login', route => route.fulfill({ json: { ok: true } }));
-  await page.route('**/auth/me', route => route.fulfill({ json: { id: 1 } }));
+test('connexion Bearer : session et ouverture du tableau de bord', async ({ page }) => {
+  let meCalls = 0;
+  await page.route('**/auth/me', route => {
+    meCalls += 1;
+    return route.fulfill({ status: 404 });
+  });
+  await page.route('**/api/v1/auth/login', async route => {
+    expect(route.request().method()).toBe('POST');
+    expect(route.request().postDataJSON()).toEqual({ email: 'test@example.com', password: 'secret-test' });
+    await route.fulfill({ json: {
+      access_token: 'test-access-token', token_type: 'Bearer', expires_in: 3600,
+      user: { id: 1, nom: 'Administrateur', email: 'test@example.com' },
+    } });
+  });
   await page.goto('/login');
   await page.locator('#email').fill('test@example.com');
   await page.locator('#password').fill('secret-test');
   await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
+  const session = await page.evaluate(() => JSON.parse(sessionStorage.getItem('agronex.auth')));
+  expect(session.accessToken).toBe('test-access-token');
+  expect(session.user.id).toBe(1);
+  expect(session.expiresAt).toBeGreaterThan(Date.now());
+  expect(meCalls).toBe(0);
+});
+
+test('identifiants refusés : reste sur la connexion', async ({ page }) => {
+  await page.route('**/auth/login', route => route.fulfill({ status: 401, json: { message: 'Unauthorized' } }));
+  await page.goto('/login');
+  await page.locator('#email').fill('test@example.com');
+  await page.locator('#password').fill('secret-test');
+  await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('incorrect');
+  await expect(page).toHaveURL(/\/login$/);
+  expect(await page.evaluate(() => sessionStorage.getItem('agronex.auth'))).toBeNull();
 });
 
 test('mot de passe oublié : navigation et confirmation après réponse API', async ({ page }) => {

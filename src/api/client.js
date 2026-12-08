@@ -1,14 +1,17 @@
 import { apiConfig } from '../config/api.config';
 import { ApiError } from './errors';
+import { getAccessToken } from '../features/auth/session';
 
 async function request(path, { method = 'GET', body, signal } = {}) {
   let response;
+  const accessToken = getAccessToken();
   try {
     response = await fetch(`${apiConfig.baseUrl}${path}`, {
       method,
       credentials: apiConfig.credentials,
       headers: {
         Accept: 'application/json',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),

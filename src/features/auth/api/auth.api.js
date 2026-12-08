@@ -1,12 +1,13 @@
 import { apiClient } from '../../../api/client';
 import { endpoints } from '../../../api/endpoints';
+import { saveSession } from '../session';
 
 export const authApi = {
-  login: ({ email, password, remember }) => apiClient.post(endpoints.auth.login, {
-    email,
-    password,
-    remember,
-  }),
+  login: async ({ email, password }) => {
+    const data = await apiClient.post(endpoints.auth.login, { email, password });
+    saveSession(data);
+    return data;
+  },
   me: () => apiClient.get(endpoints.auth.me),
   logout: () => apiClient.post(endpoints.auth.logout),
   forgotPassword: ({ email }) => apiClient.post(endpoints.auth.forgotPassword, { email }),

@@ -33,7 +33,7 @@ Variables :
 | --- | --- |
 | `DEPLOY_PATH` | Obligatoire : chemin absolu dédié, par exemple `/var/www/agronex` |
 | `SSH_PORT` | Facultatif : `22` par défaut |
-| `VITE_API_BASE_URL` | Facultatif : `/api` par défaut, ou URL publique de l’API |
+| `VITE_API_BASE_URL` | Facultatif : `https://api-agronex.severinzran.ci/api/v1` par défaut |
 
 Configurez `VITE_API_BASE_URL` comme variable du dépôt, car la compilation du job `verify` est exécutée avant l’accès à l’environnement `production`. Les variables `VITE_*` sont incorporées au JavaScript public à la compilation : elles ne doivent contenir aucun secret. Une modification nécessite un nouveau déploiement.
 
@@ -41,7 +41,7 @@ Configurez `VITE_API_BASE_URL` comme variable du dépôt, car la compilation du 
 
 Adaptez `deploy/nginx.conf.example` à votre domaine et au même chemin que `DEPLOY_PATH`, puis installez cette configuration sur le serveur. Le fallback vers `index.html` permet l’accès direct aux routes `/login`, `/mot-de-passe-oublie` et `/reset-password`.
 
-Le modèle est prévu pour une application à la racine du domaine, avec HTTPS à configurer sur le serveur ou le proxy. `/api/` répond temporairement 503 ; remplacez cette partie par le proxy du backend lorsqu’il sera disponible. Si l’API utilise un autre domaine, configurez aussi ses règles CORS et ses cookies pour le frontend.
+Le modèle est prévu pour une application à la racine du domaine, avec HTTPS à configurer sur le serveur ou le proxy. Le frontend appelle directement `https://api-agronex.severinzran.ci/api/v1` avec un jeton Bearer, sans cookies. L’API doit autoriser l’origine du frontend et l’en-tête `Authorization` dans ses règles CORS. Pour utiliser le proxy Nginx fourni, définissez `VITE_API_BASE_URL=/api/v1` avant compilation.
 
 ## 4. Lancer le déploiement
 
@@ -49,7 +49,7 @@ Publiez le projet dans votre dépôt GitHub, y compris `package-lock.json`, `.gi
 
 Les assets sont envoyés avant `index.html`. Les anciens assets sont conservés pour les sessions ouvertes ; aucun fichier distant n’est supprimé automatiquement. Prévoyez leur nettoyage périodique selon votre politique de conservation. Le transfert ne constitue pas un système de releases avec rollback automatique.
 
-Après le premier déploiement, ouvrez le domaine, actualisez `/login` directement et vérifiez les images et le favicon. Les formulaires d’authentification nécessitent toujours le futur backend.
+Après le premier déploiement, ouvrez le domaine, actualisez `/login` directement et vérifiez les images et le favicon. La connexion utilise `POST /api/v1/auth/login` et sa réponse Bearer. Le jeton et l’utilisateur sont conservés dans `sessionStorage` ; le jeton expire selon `expires_in`. Les autres formulaires nécessitent les endpoints correspondants du backend.
 
 ## Vérifications locales et performances
 
