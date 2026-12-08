@@ -1,5 +1,12 @@
-import { Menu } from 'lucide-react';
-
-export default function Navbar({ user, userName, isOpen, onMenuToggle }) {
-  return <header className="dash-topbar"><div className="dash-topbar-title"><button className="dash-menu-button dash-icon-button" aria-label="Ouvrir le menu" aria-expanded={isOpen} onClick={onMenuToggle}><Menu size={22} /></button><span>Espace de gestion <span className="dash-slash">/</span> <strong>Vue d’ensemble</strong></span></div><div className="dash-account"><span className="dash-avatar">{userName.charAt(0)}</span><span className="dash-account-name"><strong>{userName}</strong><small>{user?.role?.libelle || 'Espace de démonstration'}</small></span></div></header>;
+export default function Navbar({ onLogout }) {
+  return <>
+    <header className="reference-navbar">
+      <div className="reference-navbar-brand">AGROGEST — Café &amp; Cacao</div>
+      <div className="reference-navbar-actions"><span>Campagne 2026/2027</span><button type="button" onClick={onLogout}>Se déconnecter</button></div>
+    </header>
+    <div className="reference-filters">
+      <label>Campagne :<select defaultValue="2026/2027"><option>2026/2027</option><option>2025/2026</option></select></label>
+      <label>Produit :<select defaultValue="Tous"><option>Tous</option><option>Café</option><option>Cacao</option></select></label>
+    </div>
+  </>;
 }
