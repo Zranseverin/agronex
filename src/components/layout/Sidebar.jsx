@@ -1,5 +1,6 @@
 import { CalendarDays, ChartNoAxesCombined, HandCoins, LayoutDashboard, Leaf, LogOut, Package, Scale, Settings, Sprout, Truck, Users, Wallet, X } from 'lucide-react';
 import logo from '../../assets/logo-agronex.png';
+import './Sidebar.css';
 
 const modules = [
   { label: 'Tableau de bord', icon: LayoutDashboard, target: '#overview' },

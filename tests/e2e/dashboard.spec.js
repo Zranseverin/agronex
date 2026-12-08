@@ -13,6 +13,18 @@ test('dashboard statique : contenu de la maquette et affichage adaptatif', async
   await expect(page.getByText('données de démonstration, fictives', { exact: false })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('dashboard.png'), fullPage: true });
+  const sidebar = page.getByRole('complementary', { name: 'Navigation principale' });
+  const menu = page.getByRole('button', { name: 'Ouvrir le menu' });
+  if (await menu.isVisible()) {
+    await expect(sidebar).not.toBeVisible();
+    await menu.click();
+    await expect(sidebar).toBeVisible();
+    await sidebar.getByRole('link', { name: 'Achats et pesées' }).click();
+    await expect(sidebar).not.toBeVisible();
+    await expect(page).toHaveURL(/#purchases$/);
+  } else {
+    await expect(sidebar).toBeVisible();
+  }
   expect(errors).toEqual([]);
 });
 
@@ -22,7 +34,7 @@ test('dashboard : la déconnexion efface la session', async ({ page }) => {
     user: { nom: 'Administrateur' },
   })));
   await page.goto('/dashboard');
-  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+  await page.locator('.reference-navbar').getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(page).toHaveURL(/\/login$/);
   expect(await page.evaluate(() => sessionStorage.getItem('agronex.auth'))).toBeNull();
 });

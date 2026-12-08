@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
+import Sidebar from '../../components/layout/Sidebar';
 import { clearSession } from '../auth/session';
 import './dashboard.css';
 
@@ -31,6 +33,7 @@ const financing = [
 ];
 
 export default function DashboardPage() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   function logout() {
     clearSession();
@@ -38,9 +41,11 @@ export default function DashboardPage() {
   }
 
   return <div className="reference-dashboard">
-    <Navbar onLogout={logout} />
+    <Sidebar isOpen={menuOpen} onClose={() => setMenuOpen(false)} onLogout={logout} />
+    <div className="reference-workspace">
+    <Navbar onLogout={logout} isOpen={menuOpen} onMenuToggle={() => setMenuOpen(value => !value)} />
     <main id="main" className="reference-main">
-      <header className="reference-heading">
+      <header id="overview" className="reference-heading">
         <div><h1>Tableau de bord</h1><p>Campagne 2026/2027 · données de démonstration, fictives</p></div>
         <button type="button" className="reference-new-purchase">Nouvel achat</button>
       </header>
@@ -50,7 +55,7 @@ export default function DashboardPage() {
         </article>)}
       </section>
       <div className="reference-row reference-production-row">
-        <section className="reference-panel reference-production">
+        <section id="production" className="reference-panel reference-production">
           <h2>Production — champ CAC-001</h2><p>Déclaré, récolté et acheté restent séparés</p>
           {production.map(([label, value, percent, tone]) => <div className="reference-production-item" key={label}>
             <div className="reference-production-label"><span>{label}</span><strong>{value}</strong></div>
@@ -66,17 +71,18 @@ export default function DashboardPage() {
         </section>
       </div>
       <div className="reference-row reference-purchases-row">
-        <section className="reference-panel reference-purchases">
+        <section id="purchases" className="reference-panel reference-purchases">
           <h2>Derniers achats</h2><div className="reference-table-wrap" tabIndex={0} role="region" aria-label="Tableau des derniers achats"><table>
             <thead><tr>{['Reçu', 'Fournisseur', 'Produit', 'Poids net', 'Montant (FCFA)', 'Statut'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
             <tbody>{purchases.map(row => <tr key={row[0]}>{row.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody>
           </table></div>
         </section>
-        <section className="reference-panel reference-financing">
+        <section id="financing" className="reference-panel reference-financing">
           <h2>Financement terrain</h2>
           {financing.map(([label, value]) => <div className="reference-financing-row" key={label}><span>{label}</span><strong>{value}</strong></div>)}
         </section>
       </div>
     </main>
+    </div>
   </div>;
 }

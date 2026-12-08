@@ -15,6 +15,10 @@
   line-height: normal;
 }
 .reference-dashboard button, .reference-dashboard select { cursor: pointer; }
+.reference-workspace { margin-left: 250px; min-width: 0; }
+.reference-navbar-brand { display: flex; align-items: center; gap: 8px; }
+.reference-menu-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #80cbc4; border-radius: 3px; color: white; background: transparent; }
+@media (max-width: 760px) { .reference-workspace { margin-left: 0; } .reference-menu-toggle { display: inline-flex; } }
 .reference-dashboard :is(button, select, [tabindex]):focus-visible { outline: 2px solid var(--reference-blue); outline-offset: 2px; }
 .reference-navbar { background: var(--reference-teal); padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: 5px 5px 0 0; color: white; }
 .reference-navbar-brand { font-size: 15px; font-weight: 700; }
