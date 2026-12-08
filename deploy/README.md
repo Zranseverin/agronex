@@ -39,6 +39,8 @@ Configurez `VITE_API_BASE_URL` comme variable du dépôt, car la compilation du 
 
 ## 3. Configurer le domaine
 
+Sur LiteSpeed ou Apache, le fichier `public/.htaccess` est copié dans `dist/` à la compilation puis déployé à côté de `index.html`. Il renvoie les routes React comme `/login` vers `index.html`. Les fichiers cachés sont inclus dans l’artefact GitHub Actions pour conserver cette configuration. Les règles de réécriture doivent être autorisées sur l’hébergement.
+
 Adaptez `deploy/nginx.conf.example` à votre domaine et au même chemin que `DEPLOY_PATH`, puis installez cette configuration sur le serveur. Le fallback vers `index.html` permet l’accès direct aux routes `/login`, `/mot-de-passe-oublie` et `/reset-password`.
 
 Le modèle est prévu pour une application à la racine du domaine, avec HTTPS à configurer sur le serveur ou le proxy. Le frontend appelle directement `https://api-agronex.severinzran.ci/api/v1` avec un jeton Bearer, sans cookies. L’API doit autoriser l’origine du frontend et l’en-tête `Authorization` dans ses règles CORS. Pour utiliser le proxy Nginx fourni, définissez `VITE_API_BASE_URL=/api/v1` avant compilation.

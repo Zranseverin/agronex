@@ -1,0 +1,14 @@
+DirectoryIndex index.html
+
+RewriteEngine On
+
+# Serve existing files and directories normally.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Missing assets and API paths must keep their own HTTP errors.
+RewriteRule ^(?:assets|api)(?:/|$) - [L]
+
+# Let React Router resolve application routes, including /login.
+RewriteRule ^ index.html [L]
