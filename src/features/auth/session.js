@@ -1,5 +1,14 @@
 const SESSION_KEY = 'agronex.auth';
 
+export function clearSession() {
+  sessionStorage.removeItem(SESSION_KEY);
+}
+
+export function getSessionUser() {
+  if (!getAccessToken()) return null;
+  return JSON.parse(sessionStorage.getItem(SESSION_KEY)).user;
+}
+
 export function saveSession(data) {
   if (!data?.access_token || data.token_type?.toLowerCase() !== 'bearer' || !data.user || !(data.expires_in > 0)) {
     throw new Error('Réponse de connexion invalide.');
