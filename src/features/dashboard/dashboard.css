@@ -26,10 +26,23 @@
 .reference-dashboard :is(button, select, [tabindex]):focus-visible { outline: 2px solid var(--reference-blue); outline-offset: 2px; }
 .reference-navbar { background: var(--reference-teal); padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: 5px 5px 0 0; color: white; }
 .reference-navbar-brand { font-size: 15px; font-weight: 700; }
-.reference-navbar-actions { display: flex; align-items: center; gap: 8px; }
-.reference-navbar-actions > span { padding: 3px 10px; border: 1px solid #a89ce6; border-radius: 10px; font-size: 11px; }
+.reference-navbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.reference-navbar-actions > span { max-width: 100%; overflow-wrap: anywhere; padding: 3px 10px; border: 1px solid #a89ce6; border-radius: 10px; font-size: 11px; }
 .reference-navbar-actions > button { display: flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid #a89ce6; border-radius: 3px; color: white; font: 12px Arial, sans-serif; background: transparent; }
 .reference-navbar-actions > button:hover { background: var(--reference-brand-hover); }
+.reference-account { position: relative; min-width: 0; max-width: 100%; }
+.reference-account-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 0 12px; border: 1px solid #a89ce6; border-radius: 6px; color: white; background: transparent; font: 12px Arial, sans-serif; }
+.reference-account-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reference-account-toggle svg { flex-shrink: 0; }
+.reference-account-toggle:hover, .reference-account-toggle[aria-expanded="true"] { background: var(--reference-brand-hover); }
+.reference-account-toggle:focus-visible { outline-color: var(--reference-accent); }
+.reference-account-dropdown { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: min(260px, calc(100vw - 24px)); padding: 8px; border: 1px solid var(--reference-border); border-radius: 8px; background: white; color: #24134b; box-shadow: 0 8px 24px #2000b026; }
+.reference-account-dropdown dl { margin: 0; padding: 4px 8px 12px; border-bottom: 1px solid var(--reference-line); }
+.reference-account-dropdown dl > div { padding: 6px 0; }
+.reference-account-dropdown dt { color: #625d75; font-size: 11px; }
+.reference-account-dropdown dd { margin: 4px 0 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.reference-account-dropdown > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 8px; border: 0; border-radius: 4px; background: white; color: var(--reference-red); font: 12px Arial, sans-serif; text-align: left; }
+.reference-account-dropdown > button:hover { background: var(--reference-brand-soft); }
 .reference-filters { background: var(--reference-brand-soft); padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 14px; border: 1px solid var(--reference-border); border-top: 0; }
 .reference-filters label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #333; }
 .reference-filters select { appearance: auto; height: 28px; padding: 0 6px; border: 1px solid #bbb; border-radius: 3px; background: white; font: 12px Arial, sans-serif; }

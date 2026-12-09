@@ -55,6 +55,8 @@ Après le premier déploiement, ouvrez le domaine, actualisez `/login` directeme
 
 ## Vérifications locales et performances
 
+En développement (`npm run dev`), `.env.development` utilise `/api/v1` : le proxy Vite transmet les appels à l’API HTTPS, sans appel inter-domaines dans le navigateur. Redémarrez Vite après une modification des fichiers `.env`. Pour cibler une autre API, adaptez aussi la cible du proxy dans `vite.config.js`. La compilation de production conserve l’URL définie par `VITE_API_BASE_URL` dans `.env` ou dans GitHub Actions.
+
 ```sh
 npm ci
 npx playwright install chromium

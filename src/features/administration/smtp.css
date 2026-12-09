@@ -1,0 +1,28 @@
+.smtp-settings { width: 100%; max-width: 960px; margin: 0 auto; padding: 12px 0; }
+.smtp-breadcrumb { margin: 0 0 10px !important; color: var(--reference-brand) !important; }
+.smtp-form { margin-top: 22px; padding: 24px; border: 1px solid var(--reference-border); border-radius: 10px; background: white; }
+.smtp-card-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; color: var(--reference-brand); }
+.smtp-card-heading > svg { flex-shrink: 0; }
+.smtp-card-heading h2 { margin: 0; font-size: 16px; }
+.smtp-card-heading p { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: #625d75; }
+.smtp-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.smtp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.smtp-field label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: #24134b; }
+.smtp-field input, .smtp-field select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #b8b1cc; border-radius: 6px; background: white; color: #24134b; font: 16px Arial, sans-serif; }
+.smtp-field input[aria-invalid="true"], .smtp-field select[aria-invalid="true"] { border-color: var(--reference-red); }
+.smtp-field-error { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--reference-red); }
+.smtp-active { display: flex; align-items: center; gap: 12px; min-height: 64px; margin: 24px 0; padding: 12px; border-radius: 6px; background: var(--reference-brand-soft); cursor: pointer; }
+.smtp-active input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--reference-brand); }
+.smtp-active strong { font-size: 13px; color: #24134b; }
+.smtp-active small { display: block; margin-top: 5px; color: #625d75; font-size: 12px; line-height: 1.5; }
+.smtp-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-top: 20px; border-top: 1px solid var(--reference-line); }
+.smtp-footer > span { font-size: 12px; color: #625d75; }
+.smtp-footer button, .smtp-message button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 6px; background: var(--reference-brand); color: white; font: 700 13px Arial, sans-serif; }
+.smtp-footer button:hover:not(:disabled), .smtp-message button:hover { background: var(--reference-brand-hover); }
+.smtp-footer button:disabled { opacity: .55; cursor: not-allowed; }
+.smtp-message button:disabled { opacity: .55; cursor: not-allowed; }
+.smtp-message { margin: 20px 0; padding: 14px; border: 1px solid var(--reference-border); border-radius: 6px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.smtp-message p { margin: 0 0 12px; }
+.smtp-error { background: #fff4f4; color: var(--reference-red); border-color: #edbaba; }
+.smtp-success { background: #f0faf2; color: #216326; border-color: #b5dbba; }
+@media (max-width: 600px) { .smtp-form { padding: 16px; } .smtp-grid { grid-template-columns: 1fr; } .smtp-footer button { width: 100%; } }

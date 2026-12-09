@@ -29,11 +29,21 @@ test('dashboard statique : contenu de la maquette et affichage adaptatif', async
 });
 
 test('dashboard : la déconnexion efface la session', async ({ page }) => {
+  await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { id: 1, nom: 'Abidjan' } }));
   await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({
     accessToken: 'test-token', expiresAt: Date.now() + 3600000,
-    user: { nom: 'Administrateur' },
+    user: { nom: 'Administrateur', role: 'Gestionnaire', magasin: { nom: 'Abidjan' } },
   })));
   await page.goto('/dashboard');
+  const account = page.getByRole('button', { name: 'Administrateur', exact: true });
+  await expect(account).toHaveAttribute('aria-expanded', 'false');
+  await account.click();
+  await expect(page.locator('#account-dropdown')).toContainText('Gestionnaire');
+  await expect(page.locator('#account-dropdown')).toContainText('Abidjan');
+  await page.keyboard.press('Escape');
+  await expect(account).toHaveAttribute('aria-expanded', 'false');
+  await expect(account).toBeFocused();
+  await account.click();
   await page.locator('.reference-navbar').getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(page).toHaveURL(/\/login$/);
   expect(await page.evaluate(() => sessionStorage.getItem('agronex.auth'))).toBeNull();

@@ -1,5 +1,12 @@
 // Contrat provisoire à aligner avec le futur backend.
 export const endpoints = {
+  users: '/compte/users/',
+  roles: '/roles/',
+  regions: '/regions/',
+  departements: '/departements/',
+  communes: '/communes/',
+  magasinProfile: '/magasins/profil/',
+  smtp: { read: '/smtp', update: '/smtp/' },
   auth: {
     login: '/auth/login',
     me: '/auth/me',

@@ -1,0 +1,80 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'users-test-token', expiresAt: Date.now() + 3600000, user: { nom: 'Administrateur' } })));
+  await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { id: 9, nom: 'Magasin Central' } }));
+  await page.route(/\/api\/v1\/roles\/.*$/, route => {
+    expect(route.request().headers().authorization).toBe('Bearer users-test-token');
+    const secondPage = new URL(route.request().url()).searchParams.has('page');
+    return route.fulfill({ json: secondPage ? { results: [{ id: 2, libelle: 'Gestionnaire' }], next: null } : { results: [{ id: 1, libelle: 'Acheteur' }], next: '/api/v1/roles/?page=2' } });
+  });
+});
+
+async function fillUser(page) {
+  await page.getByRole('textbox', { name: 'Nom', exact: true }).fill('Kouassi');
+  await page.getByLabel('Prénoms').fill('Aya');
+  await page.getByLabel('Adresse e-mail').fill('aya@example.com');
+  await expect(page.getByRole('combobox', { name: 'Rôle', exact: true })).toBeEnabled();
+  await page.getByRole('combobox', { name: 'Rôle', exact: true }).selectOption({ label: 'Gestionnaire' });
+}
+
+for (const emailSent of [true, false]) {
+  test(`utilisateur : création pour le magasin connecté, email_envoye=${emailSent}`, async ({ page }, testInfo) => {
+    let payload;
+    let requests = 0;
+    await page.route('**/api/v1/compte/users/', route => {
+      expect(route.request().method()).toBe('POST');
+      expect(route.request().headers().authorization).toBe('Bearer users-test-token');
+      requests++;
+      payload = route.request().postDataJSON();
+      return route.fulfill({ status: 201, json: { ...payload, id: 10, magasin_id: 9, email_envoye: emailSent } });
+    });
+    await page.goto('/dashboard');
+    await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
+    const menu = page.getByRole('button', { name: 'Ouvrir le menu' });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole('button', { name: 'Administration', exact: true }).click();
+    await page.getByRole('link', { name: 'Création de compte' }).click();
+    await expect(page.getByRole('heading', { name: 'Créer un utilisateur' })).toBeVisible();
+    await fillUser(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath('creation-user.png'), fullPage: true });
+    await page.getByRole('button', { name: 'Créer le compte', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('Compte créé.');
+    await expect(page.getByRole('status')).toContainText(emailSent ? 'L’e-mail a été envoyé' : 'l’e-mail n’a pas été envoyé');
+    expect(payload).toEqual({ nom: 'Kouassi', prenoms: 'Aya', email: 'aya@example.com', role_id: 2, statut: 'actif' });
+    expect(requests).toBe(1);
+    await expect(page.getByRole('button', { name: 'Créer le compte', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Créer un autre utilisateur' }).click();
+    await expect(page.getByRole('textbox', { name: 'Nom', exact: true })).toHaveValue('');
+  });
+}
+
+test('utilisateur : validation locale et erreur serveur conservent la saisie', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/api/v1/compte/users/', route => {
+    requests++;
+    return route.fulfill({ status: 400, json: { email: ['Cette adresse e-mail est déjà utilisée.'] } });
+  });
+  await page.goto('/administration/comptes/nouveau');
+  await expect(page.getByRole('button', { name: 'Créer le compte', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: 'Créer le compte', exact: true }).click();
+  await expect(page.getByText('Renseignez le champ « Nom ».')).toBeVisible();
+  expect(requests).toBe(0);
+  await fillUser(page);
+  await page.getByRole('button', { name: 'Créer le compte', exact: true }).click();
+  await expect(page.getByText('Cette adresse e-mail est déjà utilisée.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Nom', exact: true })).toHaveValue('Kouassi');
+  await expect(page.getByRole('status')).toHaveCount(0);
+});
+
+test('utilisateur : erreur et liste de rôles vide empêchent la création', async ({ page }) => {
+  let reads = 0;
+  await page.route(/\/api\/v1\/roles\/.*$/, route => ++reads === 1 ? route.abort() : route.fulfill({ json: [] }));
+  await page.goto('/administration/comptes/nouveau');
+  await expect(page.getByRole('alert')).toContainText('Impossible de charger les choix');
+  await expect(page.getByRole('button', { name: 'Créer le compte', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.getByText('Aucun choix disponible.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Créer le compte', exact: true })).toBeDisabled();
+});

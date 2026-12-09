@@ -4,6 +4,10 @@ import Navbar from '../../components/layout/Navbar';
 import Sidebar from '../../components/layout/Sidebar';
 import { clearSession } from '../auth/session';
 import './dashboard.css';
+import SmtpConfiguration from '../administration/SmtpConfiguration';
+import { MagasinProvider } from '../administration/MagasinContext';
+import MagasinProfile from '../administration/MagasinProfile';
+import CreateUser from '../administration/CreateUser';
 
 const metrics = [
   ['Achats du jour', '1 000 000 FCFA', '500 kg de café', 'teal'],
@@ -32,7 +36,7 @@ const financing = [
   ['Quantité livrée', '300 kg'], ['Quantité non livrée', '200 kg'],
 ];
 
-export default function DashboardPage() {
+export default function DashboardPage({ configuration = false, magasinProfile = false, editMagasin = false, createUser = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   function logout() {
@@ -40,11 +44,12 @@ export default function DashboardPage() {
     navigate('/login', { replace: true });
   }
 
-  return <div className="reference-dashboard">
+  return <MagasinProvider><div className="reference-dashboard">
     <Sidebar isOpen={menuOpen} onClose={() => setMenuOpen(false)} onLogout={logout} />
     <div className="reference-workspace">
     <Navbar onLogout={logout} isOpen={menuOpen} onMenuToggle={() => setMenuOpen(value => !value)} />
     <main id="main" className="reference-main">
+      {createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
       <header id="overview" className="reference-heading">
         <div><h1>Tableau de bord</h1><p>Campagne 2026/2027 · données de démonstration, fictives</p></div>
         <button type="button" className="reference-new-purchase">Nouvel achat</button>
@@ -82,7 +87,8 @@ export default function DashboardPage() {
           {financing.map(([label, value]) => <div className="reference-financing-row" key={label}><span>{label}</span><strong>{value}</strong></div>)}
         </section>
       </div>
+      </>}
     </main>
     </div>
-  </div>;
+  </div></MagasinProvider>;
 }

@@ -16,6 +16,10 @@ export default function App() {
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/administration/configuration" element={<DashboardPage configuration />} />
+        <Route path="/magasin/profil" element={<DashboardPage magasinProfile />} />
+        <Route path="/administration/magasin" element={<DashboardPage magasinProfile editMagasin />} />
+        <Route path="/administration/comptes/nouveau" element={<DashboardPage createUser />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
       </Suspense>

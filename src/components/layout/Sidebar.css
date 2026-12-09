@@ -12,6 +12,13 @@
 .dash-nav-item small { margin-left: auto; color: #706c80; font-size: 9px; }
 .dash-nav-item:disabled { cursor: not-allowed; color: #827d90; }
 .dash-sidebar-bottom { margin-top: auto; padding-top: 18px; }
+.dash-admin-toggle > svg:last-child { margin-left: auto; }
+.dash-admin-toggle[aria-expanded="true"] { background: var(--color-brand-soft); color: var(--color-brand); }
+.dash-admin-toggle[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+.dash-admin-submenu { margin: 0 0 12px 22px; padding: 0 0 0 8px; border-left: 1px solid #eeecf3; list-style: none; }
+.dash-admin-submenu .dash-nav-item { gap: 8px; padding: 10px 6px; font-size: 11px; }
+.dash-admin-submenu .dash-nav-item > span { min-width: 0; line-height: 1.5; }
+.dash-admin-submenu .dash-nav-item small { flex-shrink: 0; }
 .dash-sidebar-note { margin: 18px 5px; padding: 15px; border: 1px solid #ffe1af; border-radius: 10px; background: var(--color-accent-soft); color: var(--color-accent-dark); }
 .dash-sidebar-note svg { margin-bottom: 9px; }
 .dash-sidebar-note strong { display: block; font-size: 11px; }
