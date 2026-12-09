@@ -1,13 +1,17 @@
 .reference-dashboard {
-  --reference-teal: #00695c;
-  --reference-blue: #1a3a5c;
+  --reference-brand: #2000b0;
+  --reference-brand-hover: #170080;
+  --reference-brand-soft: #f0edff;
+  --reference-accent: #ffa51f;
+  --reference-teal: var(--reference-brand);
+  --reference-blue: #2000b0;
   --reference-red: #b71c1c;
-  --reference-purple: #4a148c;
-  --reference-orange: #e07b39;
+  --reference-purple: #5741c5;
+  --reference-orange: var(--reference-accent);
   --reference-green: #2e7d32;
-  --reference-warning: #a84300;
-  --reference-border: #ddd;
-  --reference-line: #eee;
+  --reference-warning: #925300;
+  --reference-border: #e2def1;
+  --reference-line: #eeebf7;
   min-height: 100svh;
   background: white;
   color: #1a1a1a;
@@ -17,24 +21,24 @@
 .reference-dashboard button, .reference-dashboard select { cursor: pointer; }
 .reference-workspace { margin-left: 250px; min-width: 0; }
 .reference-navbar-brand { display: flex; align-items: center; gap: 8px; }
-.reference-menu-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #80cbc4; border-radius: 3px; color: white; background: transparent; }
+.reference-menu-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #a89ce6; border-radius: 3px; color: white; background: transparent; }
 @media (max-width: 760px) { .reference-workspace { margin-left: 0; } .reference-menu-toggle { display: inline-flex; } }
 .reference-dashboard :is(button, select, [tabindex]):focus-visible { outline: 2px solid var(--reference-blue); outline-offset: 2px; }
 .reference-navbar { background: var(--reference-teal); padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-radius: 5px 5px 0 0; color: white; }
 .reference-navbar-brand { font-size: 15px; font-weight: 700; }
 .reference-navbar-actions { display: flex; align-items: center; gap: 8px; }
-.reference-navbar-actions > span { padding: 3px 10px; border: 1px solid #80cbc4; border-radius: 10px; font-size: 11px; }
-.reference-navbar-actions > button { display: flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid #80cbc4; border-radius: 3px; color: white; font: 12px Arial, sans-serif; background: transparent; }
-.reference-navbar-actions > button:hover { background: #004d40; }
-.reference-filters { background: #e0f2f1; padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 14px; border: 1px solid var(--reference-border); border-top: 0; }
+.reference-navbar-actions > span { padding: 3px 10px; border: 1px solid #a89ce6; border-radius: 10px; font-size: 11px; }
+.reference-navbar-actions > button { display: flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid #a89ce6; border-radius: 3px; color: white; font: 12px Arial, sans-serif; background: transparent; }
+.reference-navbar-actions > button:hover { background: var(--reference-brand-hover); }
+.reference-filters { background: var(--reference-brand-soft); padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 14px; border: 1px solid var(--reference-border); border-top: 0; }
 .reference-filters label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #333; }
 .reference-filters select { appearance: auto; height: 28px; padding: 0 6px; border: 1px solid #bbb; border-radius: 3px; background: white; font: 12px Arial, sans-serif; }
-.reference-main { min-width: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--reference-border); border-top: 0; border-radius: 0 0 5px 5px; }
+.reference-main { background: #f8f7fc; min-width: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--reference-border); border-top: 0; border-radius: 0 0 5px 5px; }
 .reference-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-.reference-heading h1 { margin: 0; font: 700 18px Arial, sans-serif; }
+.reference-heading h1 { color: var(--reference-brand); margin: 0; font: 700 18px Arial, sans-serif; }
 .reference-heading p { margin: 6px 0 0; color: #555; font-size: 12px; }
-.reference-new-purchase { height: 34px; padding: 0 20px; border: 0; border-radius: 4px; background: var(--reference-teal); color: white; font: 700 12px Arial, sans-serif; }
-.reference-new-purchase:hover { background: #004d40; }
+.reference-new-purchase { height: 34px; padding: 0 20px; border: 0; border-radius: 4px; background: var(--reference-accent); color: #24134b; font: 700 12px Arial, sans-serif; }
+.reference-new-purchase:hover { background: #f2940c; }
 .reference-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .reference-metric { background: white; border: 1px solid var(--reference-border); border-top: 3px solid var(--metric-color); border-radius: 4px; padding: 8px; text-align: center; min-width: 0; }
 .reference-metric-label { font-size: 11px; text-transform: uppercase; color: #555; }
