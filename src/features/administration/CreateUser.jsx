@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { UserPlus } from 'lucide-react';
 import { apiClient } from '../../api/client';
@@ -6,6 +6,7 @@ import { endpoints } from '../../api/endpoints';
 import { useMagasin } from './magasin-state';
 import useApiOptions from './useApiOptions';
 import ReferenceSelect from './ReferenceSelect';
+import { creationError, userFieldErrors } from './user-errors';
 import './smtp.css';
 import './magasin.css';
 
@@ -18,53 +19,47 @@ const fields = [
   { key: 'photo', label: 'URL de la photo', type: 'url' },
 ];
 
-function creationError(error) {
-  const status = error.response?.status;
-  if (status === 401) return 'Votre session a expiré. Reconnectez-vous pour créer un compte.';
-  if (status === 403) return 'Vous n’avez pas les droits nécessaires pour créer un utilisateur.';
-  if (status === 429) return 'Trop de demandes. Réessayez plus tard.';
-  if (!error.response) return 'Connexion au serveur impossible. Vérifiez votre connexion et réessayez.';
-  const detail = error.response?.data?.detail;
-  if (typeof detail === 'string') return detail;
-  return 'Impossible de créer le compte. Vérifiez les informations et réessayez.';
-}
-
 export default function CreateUser() {
   const { profile } = useMagasin();
   const roles = useApiOptions(endpoints.roles);
   const [serverError, setServerError] = useState('');
   const [created, setCreated] = useState(null);
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm({ defaultValues: defaults });
+  const { register, handleSubmit, reset, setError, setFocus, formState: { errors, isSubmitting } } = useForm({ defaultValues: defaults, shouldFocusError: false });
+  const [validationFailed, setValidationFailed] = useState(false);
+  const focusSummary = useCallback(element => { element?.focus(); }, []);
+
+  function showValidationErrors() {
+    setServerError('');
+    setValidationFailed(true);
+  }
 
   async function create(values) {
     setServerError('');
+    setValidationFailed(false);
     const payload = { nom: values.nom.trim(), prenoms: values.prenoms.trim(), email: values.email.trim(), role_id: Number(values.role_id), statut: values.statut.trim(), ...(values.telephone.trim() ? { telephone: values.telephone.trim() } : {}), ...(values.photo.trim() ? { photo: values.photo.trim() } : {}) };
     try {
       const data = await apiClient.post(endpoints.users, payload);
       setCreated({ nom: data?.nom || payload.nom, prenoms: data?.prenoms || payload.prenoms, email: data?.email || payload.email, email_envoye: data?.email_envoye });
       reset(defaults);
     } catch (error) {
-      const data = error.response?.data;
-      let hasFields = false;
-      if ([400, 422].includes(error.response?.status) && data && typeof data === 'object') {
-        for (const key of Object.keys(defaults)) {
-          const message = data[key];
-          if (typeof message === 'string' || Array.isArray(message) && message.every(item => typeof item === 'string')) {
-            setError(key, { type: 'server', message: Array.isArray(message) ? message.join(' ') : message }, { shouldFocus: !hasFields });
-            hasFields = true;
-          }
-        }
+      const fieldErrors = userFieldErrors(error, Object.keys(defaults));
+      for (const [index, [key, message]] of Object.entries(fieldErrors).entries()) {
+        setError(key, { type: 'server', message }, { shouldFocus: index === 0 });
       }
-      setServerError(hasFields ? 'Vérifiez les champs indiqués ci-dessous.' : creationError(error));
+      setServerError(creationError(error, Object.keys(fieldErrors)));
     }
   }
 
   return <section className="smtp-settings" aria-labelledby="create-user-title">
     <header className="reference-heading"><div><p className="smtp-breadcrumb">Administration / Création de compte</p><h1 id="create-user-title">Créer un utilisateur</h1><p>{profile?.nom ? `Ajoutez un utilisateur au magasin « ${profile.nom} ».` : 'Ajoutez un utilisateur au magasin de votre session.'}</p></div></header>
     {created ? <div className="smtp-form"><div className="smtp-message smtp-success" role="status"><strong>Compte créé.</strong><p>{created.prenoms} {created.nom} — {created.email}</p><p>{created.email_envoye === true ? 'L’e-mail a été envoyé au nouvel utilisateur.' : created.email_envoye === false ? 'Le compte est créé, mais l’e-mail n’a pas été envoyé. Vérifiez la configuration SMTP du magasin.' : 'Le serveur n’a pas indiqué si un e-mail a été envoyé.'}</p></div><div className="smtp-footer"><button type="button" onClick={() => { setCreated(null); setServerError(''); }}>Créer un autre utilisateur</button></div></div> :
-      <form className="smtp-form" noValidate onSubmit={handleSubmit(create)}>
+      <form className="smtp-form" noValidate onSubmit={handleSubmit(create, showValidationErrors)}>
         <div className="smtp-card-heading"><UserPlus size={24} aria-hidden="true" /><div><h2>Informations du compte</h2><p>Le compte sera associé au magasin connecté. Les champs marqués d’un astérisque sont obligatoires.</p></div></div>
         {serverError && <p className="smtp-message smtp-error" role="alert">{serverError}</p>}
+        {validationFailed && Object.keys(errors).length > 0 && <div className="smtp-message smtp-error" role="alert" tabIndex={-1} ref={focusSummary}>
+          <p>Le compte n’a pas été créé. Corrigez les champs suivants :</p>
+          <ul>{Object.entries(errors).map(([key, error]) => <li key={key}><a href={`#user-${key}`} onClick={event => { event.preventDefault(); setFocus(key); }}>{error.message}</a></li>)}</ul>
+        </div>}
         <fieldset disabled={isSubmitting}><legend className="sr-only">Nouvel utilisateur</legend><div className="smtp-grid">
           {fields.map(({ key, label, required, type = 'text', autoComplete }) => {
             const rules = { ...(required ? { required: `Renseignez le champ « ${label} ».`, validate: value => Boolean(value.trim()) || `Renseignez le champ « ${label} ».` } : {}), ...(type === 'email' ? { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Saisissez une adresse e-mail valide.' } } : {}), ...(type === 'url' ? { validate: value => !value.trim() || /^https?:\/\/\S+$/i.test(value.trim()) || 'Saisissez une URL HTTP(S) valide.' } : {}) };

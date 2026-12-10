@@ -59,7 +59,11 @@ test('utilisateur : validation locale et erreur serveur conservent la saisie', a
   await page.goto('/administration/comptes/nouveau');
   await expect(page.getByRole('button', { name: 'Créer le compte', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Créer le compte', exact: true }).click();
-  await expect(page.getByText('Renseignez le champ « Nom ».')).toBeVisible();
+  await expect(page.locator('#user-nom-error')).toHaveText('Renseignez le champ « Nom ».');
+  const summary = page.getByRole('alert').filter({ hasText: 'Corrigez les champs suivants' });
+  await expect(summary).toBeFocused();
+  await summary.getByRole('link', { name: 'Renseignez le champ « Nom ».' }).click();
+  await expect(page.getByRole('textbox', { name: 'Nom', exact: true })).toBeFocused();
   expect(requests).toBe(0);
   await fillUser(page);
   await page.getByRole('button', { name: 'Créer le compte', exact: true }).click();
@@ -78,3 +82,21 @@ test('utilisateur : erreur et liste de rôles vide empêchent la création', asy
   await expect(page.getByText('Aucun choix disponible.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Créer le compte', exact: true })).toBeDisabled();
 });
+
+for (const scenario of [
+  { name: 'erreur globale', status: 400, json: { non_field_errors: ['La configuration SMTP du magasin est absente.'] }, expected: 'La configuration SMTP du magasin est absente.' },
+  { name: 'validation imbriquée', status: 422, json: { message: 'Données refusées.', errors: { email: ['Cette adresse est déjà utilisée.'] } }, expected: 'Cette adresse est déjà utilisée.', summary: 'Données refusées.' },
+  { name: 'champ requis absent du contrat', status: 400, json: { magasin_id: ['Ce champ est obligatoire.'] }, expected: 'magasin_id : Ce champ est obligatoire.' },
+  { name: 'panne serveur non JSON', status: 500, body: '<html>Server Error</html>', expected: 'Le serveur a rencontré une erreur pendant la création du compte (HTTP 500).' },
+]) {
+  test(`utilisateur : diagnostic ${scenario.name}`, async ({ page }) => {
+    await page.route('**/api/v1/compte/users/', route => route.fulfill({ status: scenario.status, ...(scenario.json ? { json: scenario.json } : { body: scenario.body, contentType: 'text/html' }) }));
+    await page.goto('/administration/comptes/nouveau');
+    await fillUser(page);
+    await page.getByRole('button', { name: 'Créer le compte', exact: true }).click();
+    await expect(page.getByText(scenario.expected, { exact: true })).toBeVisible();
+    if (scenario.summary) await expect(page.getByText(scenario.summary, { exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Nom', exact: true })).toHaveValue('Kouassi');
+    await expect(page.getByRole('status')).toHaveCount(0);
+  });
+}
