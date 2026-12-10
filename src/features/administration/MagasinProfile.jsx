@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Save, Store } from 'lucide-react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useState } from 'react';
 import { apiClient } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
@@ -27,6 +27,11 @@ const fields = [
 
 function formValues(profile) {
   return Object.fromEntries(fields.map(({ key, relation }) => [key, relation ? String(profile[key] ?? '') : profile[key] ?? '']));
+}
+
+function belongsTo(item, relation, parentId) {
+  const parent = item[`${relation}_id`] ?? item[relation]?.id ?? item[relation];
+  return Boolean(parentId) && parent != null && String(parent) === String(parentId);
 }
 
 function imageUrl(value) {
@@ -64,11 +69,23 @@ function MagasinForm({ profile }) {
   const regions = useApiOptions(endpoints.regions);
   const departements = useApiOptions(endpoints.departements);
   const communes = useApiOptions(endpoints.communes);
-  const choices = { region: regions, departement: departements, commune: communes };
   const { setProfile } = useMagasin();
   const [saveError, setSaveError] = useState('');
   const [saved, setSaved] = useState(false);
-  const { register, handleSubmit, reset, setError, control, formState: { errors, isDirty, dirtyFields, isSubmitting } } = useForm({ defaultValues: formValues(profile) });
+  const { register, handleSubmit, reset, setError, setValue, control, formState: { errors, isDirty, dirtyFields, isSubmitting } } = useForm({ defaultValues: formValues(profile) });
+  const regionId = useWatch({ control, name: 'region_id' });
+  const departementId = useWatch({ control, name: 'departement_id' });
+  const choices = {
+    region: regions,
+    departement: { ...departements, options: departements.options.filter(item => belongsTo(item, 'region', regionId)) },
+    commune: { ...communes, options: communes.options.filter(item => belongsTo(item, 'departement', departementId)) },
+  };
+
+  function changeLocality(field, event) {
+    field.onChange(event);
+    if (field.name === 'region_id') setValue('departement_id', '', { shouldDirty: true, shouldValidate: true });
+    if (field.name !== 'commune_id') setValue('commune_id', '', { shouldDirty: true, shouldValidate: true });
+  }
   async function save(values) {
     setSaveError(''); setSaved(false);
     const payload = Object.fromEntries(fields.filter(({ key }) => dirtyFields[key]).map(({ key, relation }) => [key, relation ? values[key] === '' ? null : Number(values[key]) : values[key].trim()]));
@@ -102,7 +119,11 @@ function MagasinForm({ profile }) {
     <fieldset disabled={isSubmitting}><legend className="sr-only">Profil du magasin</legend>
       <div className="smtp-grid">
         {fields.map(({ key, label, type = 'text', required, relation, asset }) => {
-          if (relation) return <Controller key={key} name={key} control={control} render={({ field }) => <ReferenceSelect id={`magasin-${key}`} label={label} state={choices[relation]} registration={field} value={field.value} error={errors[key]} current={{ ...profile[relation], id: profile[key] }} />} />;
+          if (relation) {
+            const disabled = relation === 'departement' ? !regionId : relation === 'commune' ? !regionId || !departementId : false;
+            const preserveCurrent = relation === 'region' || (String(regionId) === String(profile.region_id) && (relation !== 'commune' || String(departementId) === String(profile.departement_id)));
+            return <Controller key={key} name={key} control={control} render={({ field }) => <ReferenceSelect id={`magasin-${key}`} label={label} state={choices[relation]} registration={{ ...field, onChange: event => changeLocality(field, event) }} value={field.value} error={errors[key]} disabled={disabled} placeholder={disabled ? relation === 'departement' ? 'Sélectionnez d’abord une région' : 'Sélectionnez d’abord un département' : 'Sélectionner'} current={preserveCurrent ? { ...profile[relation], id: profile[key] } : undefined} />} />;
+          }
           const rules = {
             ...(required ? { required: `Renseignez le champ « ${label} ».`, validate: value => Boolean(value.trim()) || `Renseignez le champ « ${label} ».` } : {}),
             ...(type === 'email' ? { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Saisissez une adresse e-mail valide.' } } : {}),

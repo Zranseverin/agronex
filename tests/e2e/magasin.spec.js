@@ -3,7 +3,12 @@ import { test, expect } from '@playwright/test';
 const profile = { id: 7, nom: 'Magasin Abidjan', logo: '', favicon: '', adresse: 'Plateau', telephone: '0102030405', cel: '0708091011', email: 'magasin@example.com', region_id: 1, region: { id: 1, code: 'ABJ', libelle: 'Abidjan' }, departement_id: 2, departement: { id: 2, code: 'ABJ', libelle: 'Abidjan' }, commune_id: 3, commune: { id: 3, code: 'PLT', libelle: 'Plateau' }, registre_commerce: 'RC-007', statut: 'actif', created_at: '2026-12-09T14:06:36Z', updated_at: '2026-12-09T14:06:36Z' };
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/\/api\/v1\/(regions|departements|communes)\/$/, route => route.fulfill({ json: [{ id: 1, libelle: 'Abidjan' }, { id: 2, libelle: 'Yamoussoukro' }, { id: 3, libelle: 'Plateau' }] }));
+  const localities = {
+    regions: [{ id: 1, libelle: 'Abidjan' }, { id: 2, libelle: 'Yamoussoukro' }],
+    departements: [{ id: 2, libelle: 'Abidjan', region_id: 1 }, { id: 4, libelle: 'Yamoussoukro', region: { id: 2 } }, { id: 5, libelle: 'Attiégouakro', region: 2 }],
+    communes: [{ id: 3, libelle: 'Plateau', departement_id: 2 }, { id: 6, libelle: 'Yamoussoukro centre', departement: { id: 4 } }, { id: 7, libelle: 'Attiégouakro centre', departement: 5 }],
+  };
+  await page.route(/\/api\/v1\/(regions|departements|communes)\/$/, route => route.fulfill({ json: localities[new URL(route.request().url()).pathname.split('/').at(-2)] }));
   await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'profile-test-token', expiresAt: Date.now() + 3600000, user: { nom: 'Administrateur', magasin: { nom: 'Ancien nom' } } })));
 });
 
@@ -23,7 +28,45 @@ test('magasin : les localités sont choisies par libellé et envoyées par ident
   await region.selectOption({ label: 'Yamoussoukro' });
   await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
   await expect(page.getByRole('status')).toHaveText('Profil du magasin enregistré.');
-  expect(payload).toEqual({ region_id: 2 });
+  expect(payload).toEqual({ region_id: 2, departement_id: null, commune_id: null });
+});
+
+test('magasin : région, département et commune forment des listes liées', async ({ page }) => {
+  let payload;
+  await page.route('**/api/v1/magasins/profil/', route => {
+    if (route.request().method() === 'PATCH') {
+      payload = route.request().postDataJSON();
+      return route.fulfill({ json: { ...profile, ...payload } });
+    }
+    return route.fulfill({ json: profile });
+  });
+  await page.goto('/administration/magasin');
+  const region = page.getByRole('combobox', { name: 'Région', exact: true });
+  const departement = page.getByRole('combobox', { name: 'Département', exact: true });
+  const commune = page.getByRole('combobox', { name: 'Commune', exact: true });
+  await expect(commune).toBeEnabled();
+  await expect(departement.locator('option')).toHaveText(['Sélectionner', 'Abidjan']);
+  await expect(commune).toHaveValue('3');
+  await region.selectOption('2');
+  await expect(departement).toHaveValue('');
+  await expect(commune).toHaveValue('');
+  await expect(commune).toBeDisabled();
+  await expect(departement.locator('option')).toHaveText(['Sélectionner', 'Yamoussoukro', 'Attiégouakro']);
+  await departement.selectOption('4');
+  await expect(commune.locator('option')).toHaveText(['Sélectionner', 'Yamoussoukro centre']);
+  await commune.selectOption('6');
+  await departement.selectOption('5');
+  await expect(commune).toHaveValue('');
+  await expect(commune.locator('option')).toHaveText(['Sélectionner', 'Attiégouakro centre']);
+  await commune.selectOption('7');
+  await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+  await expect(page.getByRole('status')).toHaveText('Profil du magasin enregistré.');
+  expect(payload).toEqual({ region_id: 2, departement_id: 5, commune_id: 7 });
+  await region.selectOption('');
+  await expect(departement).toBeDisabled();
+  await expect(commune).toBeDisabled();
+  await expect(departement).toHaveValue('');
+  await expect(commune).toHaveValue('');
 });
 
 test('magasin : navbar, consultation, modification et nom actualisé', async ({ page }, testInfo) => {
