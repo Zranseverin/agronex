@@ -4,6 +4,36 @@ const profile = { id: 7, nom: 'Magasin Abidjan', logo: '', favicon: '', adresse:
 
 const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6foAAAAASUVORK5CYII=', 'base64');
 
+for (const scenario of [
+  { name: 'format multipart refusé', status: 415, json: { detail: 'Unsupported media type "multipart/form-data" in request.' }, expected: 'Le serveur refuse le format de téléversement des images (HTTP 415). Unsupported media type "multipart/form-data" in request.' },
+  { name: 'fichiers trop volumineux', status: 413, body: '<html>Request Entity Too Large</html>', expected: 'Les fichiers dépassent la taille acceptée par le serveur (HTTP 413). Choisissez des images plus petites.' },
+  { name: 'panne serveur', status: 500, body: '<html>Server Error</html>', expected: 'Le serveur a rencontré une erreur pendant l’enregistrement du profil (HTTP 500).' },
+  { name: 'erreurs de fichiers imbriquées', status: 422, json: { message: 'Les fichiers sont invalides.', errors: { logo: ['Le format du logo n’est pas accepté.'], favicon: ['Le favicon doit être une image valide.'] } }, expected: 'Les fichiers sont invalides.', fieldError: 'Le format du logo n’est pas accepté.' },
+]) {
+  test(`magasin : diagnostic du téléversement ${scenario.name}`, async ({ page }) => {
+    let writes = 0;
+    await page.route('**/api/v1/magasins/profil/', route => {
+      if (route.request().method() !== 'PATCH') return route.fulfill({ json: profile });
+      writes++;
+      expect(route.request().headers()['content-type']).toMatch(/^multipart\/form-data; boundary=/);
+      return route.fulfill({ status: scenario.status, ...(scenario.json ? { json: scenario.json } : { body: scenario.body, contentType: 'text/html' }) });
+    });
+    await page.goto('/administration/magasin');
+    const logo = page.getByLabel('Logo', { exact: true });
+    const favicon = page.getByLabel('Favicon', { exact: true });
+    await logo.setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: tinyPng });
+    await favicon.setInputFiles({ name: 'favicon.png', mimeType: 'image/png', buffer: tinyPng });
+    await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+    await expect(page.getByText(scenario.expected, { exact: true })).toBeVisible();
+    if (scenario.fieldError) await expect(page.locator('#magasin-logo-error')).toHaveText(scenario.fieldError);
+    expect(await logo.evaluate(input => input.files[0]?.name)).toBe('logo.png');
+    expect(await favicon.evaluate(input => input.files[0]?.name)).toBe('favicon.png');
+    expect(writes).toBe(1);
+    await expect(page.getByRole('button', { name: 'Enregistrer les modifications' })).toBeEnabled();
+    await expect(page.getByText('Profil du magasin enregistré.', { exact: true })).toHaveCount(0);
+  });
+}
+
 test('magasin : téléversement des images, validation et nouvel essai après refus', async ({ page }, testInfo) => {
   let saves = 0;
   await page.route('**/media/*', route => route.fulfill({ contentType: 'image/png', body: tinyPng }));
@@ -45,7 +75,11 @@ test('magasin : téléversement des images, validation et nouvel essai après re
   await expect(page.getByRole('img', { name: 'Aperçu du logo' })).toHaveAttribute('src', /^blob:/);
   await logo.setInputFiles({ name: 'document.txt', mimeType: 'text/plain', buffer: Buffer.from('invalid') });
   await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
-  await expect(page.getByText('Choisissez une image PNG, JPG, WebP, SVG ou ICO.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Choisissez une image PNG, JPG, WebP ou ICO.', { exact: true })).toBeVisible();
+  expect(saves).toBe(0);
+  await logo.setInputFiles({ name: 'unsupported.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') });
+  await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+  await expect(page.getByText('Choisissez une image PNG, JPG, WebP ou ICO.', { exact: true })).toBeVisible();
   expect(saves).toBe(0);
   await logo.setInputFiles({ name: 'large.png', mimeType: 'image/png', buffer: Buffer.alloc(2 * 1024 * 1024 + 1) });
   await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();

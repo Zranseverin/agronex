@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarDays, ChartNoAxesCombined, ChevronDown, HandCoins, LayoutDashboard, Leaf, LogOut, Package, Scale, Settings, SlidersHorizontal, Sprout, Store, Truck, UserPlus, Users, Wallet, X } from 'lucide-react';
+import { CalendarDays, ChartNoAxesCombined, ChevronDown, HandCoins, LayoutDashboard, Leaf, LogOut, Package, Scale, Settings, ShieldCheck, SlidersHorizontal, Sprout, Store, Truck, UserPlus, Users, Wallet, X } from 'lucide-react';
 import logo from '../../assets/logo-agronex.png';
 import './Sidebar.css';
 
@@ -21,6 +21,7 @@ const administrationItems = [
   { label: 'Configuration', icon: SlidersHorizontal, target: '/administration/configuration' },
   { label: 'Mise à jour du profil magasin', icon: Store, target: '/administration/magasin' },
   { label: 'Création de compte', icon: UserPlus, target: '/administration/comptes/nouveau' },
+  { label: 'Rôles et permissions', icon: ShieldCheck, target: '/administration/roles' },
 ];
 
 export default function Sidebar({ isOpen, onClose, onLogout }) {

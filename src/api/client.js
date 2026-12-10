@@ -42,4 +42,6 @@ export const apiClient = {
   post: (path, body, options) => request(path, { ...options, method: 'POST', body }),
   put: (path, body, options) => request(path, { ...options, method: 'PUT', body }),
   patch: (path, body, options) => request(path, { ...options, method: 'PATCH', body }),
+  delete: (path, options) => request(path, { ...options, method: 'DELETE' }),
+  options: (path, options) => request(path, { ...options, method: 'OPTIONS' }),
 };

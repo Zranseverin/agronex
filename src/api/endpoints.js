@@ -2,6 +2,8 @@
 export const endpoints = {
   users: '/compte/users/',
   roles: '/roles/',
+  permissions: '/permissions/',
+  permissionModules: '/permissions/modules/',
   regions: '/regions/',
   departements: '/departements/',
   communes: '/communes/',

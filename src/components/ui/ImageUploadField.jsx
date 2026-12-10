@@ -37,7 +37,7 @@ export default function ImageUploadField({ id, label, field, error, currentUrl, 
       <p className="magasin-upload-title">{dragging ? 'Déposez votre image ici' : 'Glissez votre image ici'}</p>
       <p className="magasin-upload-subtitle">ou choisissez un fichier sur votre appareil</p>
       <button className="magasin-upload-browse" type="button" ref={element => field.ref(element)} onBlur={() => field.onBlur()} onClick={() => inputRef.current?.click()} aria-label={`Importer ${article} ${label.toLowerCase()}`} aria-describedby={`${id}-hint${message ? ` ${id}-error` : ''}`}><FolderOpen size={18} aria-hidden="true" />Parcourir les fichiers</button>
-      <p className="magasin-upload-formats" id={`${id}-hint`}>PNG, JPG, WebP, SVG ou ICO · 2 Mo max.</p>
+      <p className="magasin-upload-formats" id={`${id}-hint`}>PNG, JPG, WebP ou ICO · 2 Mo max.</p>
     </div>
     {(file || currentUrl) && <div className="magasin-upload-file">
       <div className="magasin-upload-thumbnail">{hasImage ? <img ref={previewRef} src={!file ? currentUrl : undefined} alt={`Aperçu ${ofArticle} ${label.toLowerCase()}`} className="magasin-upload-preview" /> : <FileImage size={24} aria-hidden="true" />}</div>

@@ -13,6 +13,7 @@ import IvorianPhoneField from '../../components/ui/IvorianPhoneField';
 import { internationalPhone, nationalPhone } from '../../components/ui/ivorian-phone';
 import ImageUploadField from '../../components/ui/ImageUploadField';
 import { validateImageUpload } from '../../components/ui/image-upload';
+import { userFieldErrors } from './user-errors';
 
 const fields = [
   { key: 'nom', label: 'Nom du magasin', required: true },
@@ -107,18 +108,11 @@ function MagasinForm({ profile }) {
       setProfile(updated);
       setSaved(true);
     } catch (error) {
-      const messages = error.response?.data;
-      let hasFields = false;
-      if ([400, 422].includes(error.response?.status) && messages && typeof messages === 'object') {
-        for (const { key } of fields) {
-          const message = messages[key];
-          if (typeof message === 'string' || Array.isArray(message) && message.every(item => typeof item === 'string')) {
-            setError(key, { type: 'server', message: Array.isArray(message) ? message.join(' ') : message }, { shouldFocus: !hasFields });
-            hasFields = true;
-          }
-        }
+      const fieldErrors = userFieldErrors(error, fields.map(({ key }) => key));
+      for (const [index, [key, message]] of Object.entries(fieldErrors).entries()) {
+        setError(key, { type: 'server', message }, { shouldFocus: index === 0 });
       }
-      setSaveError(hasFields ? 'Vérifiez les champs indiqués ci-dessous.' : magasinError(error, 'enregistrer'));
+      setSaveError(magasinError(error, 'enregistrer', Object.keys(fieldErrors)));
     }
   }
   return <form className="smtp-form" noValidate onSubmit={handleSubmit(save)} onChange={() => setSaved(false)}>

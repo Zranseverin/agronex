@@ -20,6 +20,7 @@ export default function App() {
         <Route path="/magasin/profil" element={<DashboardPage magasinProfile />} />
         <Route path="/administration/magasin" element={<DashboardPage magasinProfile editMagasin />} />
         <Route path="/administration/comptes/nouveau" element={<DashboardPage createUser />} />
+        <Route path="/administration/roles" element={<DashboardPage rolesPermissions />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
       </Suspense>
