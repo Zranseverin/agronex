@@ -5,6 +5,7 @@ import { getAccessToken } from '../features/auth/session';
 async function request(path, { method = 'GET', body, signal } = {}) {
   let response;
   const accessToken = getAccessToken();
+  const isMultipart = body instanceof FormData;
   try {
     response = await fetch(`${apiConfig.baseUrl}${path}`, {
       method,
@@ -12,9 +13,9 @@ async function request(path, { method = 'GET', body, signal } = {}) {
       headers: {
         Accept: 'application/json',
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !isMultipart ? { 'Content-Type': 'application/json' } : {}),
       },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      ...(body !== undefined ? { body: isMultipart ? body : JSON.stringify(body) } : {}),
       signal,
     });
   } catch (cause) {

@@ -1,0 +1,7 @@
+.ivorian-phone { display: flex; align-items: center; min-width: 0; min-height: 44px; border: 1px solid #b8b1cc; border-radius: 6px; background: white; }
+.ivorian-phone:focus-within { outline: 2px solid var(--reference-brand); outline-offset: 2px; }
+.ivorian-phone:has(input[aria-invalid="true"]) { border-color: var(--reference-red); }
+.ivorian-phone-prefix { padding: 0 10px; border-right: 1px solid var(--reference-border); color: #24134b; font-size: 14px; flex-shrink: 0; }
+.smtp-field .ivorian-phone input { width: 100%; min-width: 0; padding: 10px 8px; border: 0; background: transparent; outline: none; }
+.ivorian-phone-operator { display: flex; align-items: center; justify-content: center; width: 56px; padding: 4px; flex-shrink: 0; }
+.ivorian-phone-operator img { display: block; max-width: 100%; object-fit: contain; }

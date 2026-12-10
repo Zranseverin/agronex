@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { apiClient } from '../../api/client';
 import { apiConfig } from '../../config/api.config';
 
-export default function useApiOptions(endpoint) {
+export default function useApiOptions(endpoint, scope = '') {
   const [state, setState] = useState({ options: [], loading: true, error: '' });
   const [attempt, setAttempt] = useState(0);
+  const requestKey = JSON.stringify([endpoint, scope, attempt]);
   useEffect(() => {
+    if (!endpoint) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -25,16 +27,18 @@ export default function useApiOptions(endpoint) {
             const next = new URL(data.next, base);
             if (next.pathname !== base.pathname) throw new Error('Invalid pagination path');
             // Always use our API client and original endpoint, including behind the local proxy.
-            path = endpoint + next.search;
+            path = endpoint.split('?')[0] + next.search;
           }
         }
-        if (!controller.signal.aborted) setState({ options, loading: false, error: '' });
+        if (!controller.signal.aborted) setState({ requestKey, options, loading: false, error: '' });
       } catch (error) {
-        if (!controller.signal.aborted) setState({ options: [], loading: false, error: error.response?.status === 403 ? 'Accès à cette liste non autorisé.' : 'Impossible de charger les choix. Réessayez.' });
+        if (!controller.signal.aborted) setState({ requestKey, options: [], loading: false, error: error.response?.status === 403 ? 'Accès à cette liste non autorisé.' : 'Impossible de charger les choix. Réessayez.' });
       }
     }
     load();
     return () => controller.abort();
-  }, [endpoint, attempt]);
-  return { ...state, retry: () => { setState(value => ({ ...value, loading: true, error: '' })); setAttempt(value => value + 1); } };
+  }, [endpoint, requestKey]);
+  const current = !endpoint ? { options: [], loading: false, error: '' }
+    : state.requestKey === requestKey ? state : { options: [], loading: true, error: '' };
+  return { ...current, retry: () => setAttempt(value => value + 1) };
 }

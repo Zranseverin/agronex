@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { UserPlus } from 'lucide-react';
 import { apiClient } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
@@ -7,6 +7,10 @@ import { useMagasin } from './magasin-state';
 import useApiOptions from './useApiOptions';
 import ReferenceSelect from './ReferenceSelect';
 import { creationError, userFieldErrors } from './user-errors';
+import ImageUploadField from '../../components/ui/ImageUploadField';
+import { validateImageUpload } from '../../components/ui/image-upload';
+import IvorianPhoneField from '../../components/ui/IvorianPhoneField';
+import { internationalPhone } from '../../components/ui/ivorian-phone';
 import './smtp.css';
 import './magasin.css';
 
@@ -16,7 +20,7 @@ const fields = [
   { key: 'prenoms', label: 'Prénoms', required: true, autoComplete: 'given-name' },
   { key: 'email', label: 'Adresse e-mail', type: 'email', required: true, autoComplete: 'email' },
   { key: 'telephone', label: 'Téléphone', type: 'tel', autoComplete: 'tel' },
-  { key: 'photo', label: 'URL de la photo', type: 'url' },
+  { key: 'photo', label: 'Photo', asset: true },
 ];
 
 export default function CreateUser() {
@@ -24,7 +28,7 @@ export default function CreateUser() {
   const roles = useApiOptions(endpoints.roles);
   const [serverError, setServerError] = useState('');
   const [created, setCreated] = useState(null);
-  const { register, handleSubmit, reset, setError, setFocus, formState: { errors, isSubmitting } } = useForm({ defaultValues: defaults, shouldFocusError: false });
+  const { register, handleSubmit, reset, setError, setFocus, control, formState: { errors, isSubmitting } } = useForm({ defaultValues: defaults, shouldFocusError: false });
   const [validationFailed, setValidationFailed] = useState(false);
   const focusSummary = useCallback(element => { element?.focus(); }, []);
 
@@ -36,9 +40,14 @@ export default function CreateUser() {
   async function create(values) {
     setServerError('');
     setValidationFailed(false);
-    const payload = { nom: values.nom.trim(), prenoms: values.prenoms.trim(), email: values.email.trim(), role_id: Number(values.role_id), statut: values.statut.trim(), ...(values.telephone.trim() ? { telephone: values.telephone.trim() } : {}), ...(values.photo.trim() ? { photo: values.photo.trim() } : {}) };
+    const payload = { nom: values.nom.trim(), prenoms: values.prenoms.trim(), email: values.email.trim(), role_id: Number(values.role_id), statut: values.statut.trim(), ...(values.telephone ? { telephone: internationalPhone(values.telephone) } : {}), ...(values.photo instanceof File ? { photo: values.photo } : {}) };
+    let body = payload;
+    if (payload.photo) {
+      body = new FormData();
+      for (const [key, value] of Object.entries(payload)) body.append(key, value);
+    }
     try {
-      const data = await apiClient.post(endpoints.users, payload);
+      const data = await apiClient.post(endpoints.users, body);
       setCreated({ nom: data?.nom || payload.nom, prenoms: data?.prenoms || payload.prenoms, email: data?.email || payload.email, email_envoye: data?.email_envoye });
       reset(defaults);
     } catch (error) {
@@ -61,9 +70,11 @@ export default function CreateUser() {
           <ul>{Object.entries(errors).map(([key, error]) => <li key={key}><a href={`#user-${key}`} onClick={event => { event.preventDefault(); setFocus(key); }}>{error.message}</a></li>)}</ul>
         </div>}
         <fieldset disabled={isSubmitting}><legend className="sr-only">Nouvel utilisateur</legend><div className="smtp-grid">
-          {fields.map(({ key, label, required, type = 'text', autoComplete }) => {
-            const rules = { ...(required ? { required: `Renseignez le champ « ${label} ».`, validate: value => Boolean(value.trim()) || `Renseignez le champ « ${label} ».` } : {}), ...(type === 'email' ? { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Saisissez une adresse e-mail valide.' } } : {}), ...(type === 'url' ? { validate: value => !value.trim() || /^https?:\/\/\S+$/i.test(value.trim()) || 'Saisissez une URL HTTP(S) valide.' } : {}) };
-            return <div className="smtp-field" key={key}><label htmlFor={`user-${key}`}>{label}{required && <span aria-hidden="true"> *</span>}</label><input id={`user-${key}`} type={type} autoComplete={autoComplete || 'off'} required={required} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `user-${key}-error` : key === 'photo' ? 'user-photo-hint' : undefined} {...register(key, rules)} />{errors[key] ? <p className="smtp-field-error" role="alert" id={`user-${key}-error`}>{errors[key].message}</p> : key === 'photo' && <p className="magasin-hint" id="user-photo-hint">URL de l’image, sans téléversement de fichier.</p>}</div>;
+          {fields.map(({ key, label, required, type = 'text', autoComplete, asset }) => {
+            if (type === 'tel') return <Controller key={key} name={key} control={control} rules={{ validate: value => !value || /^\d{10}$/.test(value) || 'Saisissez un numéro ivoirien de 10 chiffres.' }} render={({ field }) => <IvorianPhoneField id={`user-${key}`} label={label} field={field} error={errors[key]} />} />;
+            if (asset) return <Controller key={key} name={key} control={control} rules={{ validate: validateImageUpload }} render={({ field }) => <ImageUploadField id={`user-${key}`} label={label} field={field} error={errors[key]} feminine />} />;
+            const rules = { ...(required ? { required: `Renseignez le champ « ${label} ».`, validate: value => Boolean(value.trim()) || `Renseignez le champ « ${label} ».` } : {}), ...(type === 'email' ? { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Saisissez une adresse e-mail valide.' } } : {}) };
+            return <div className="smtp-field" key={key}><label htmlFor={`user-${key}`}>{label}{required && <span aria-hidden="true"> *</span>}</label><input id={`user-${key}`} type={type} autoComplete={autoComplete || 'off'} required={required} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `user-${key}-error` : undefined} {...register(key, rules)} />{errors[key] && <p className="smtp-field-error" role="alert" id={`user-${key}-error`}>{errors[key].message}</p>}</div>;
           })}
           <ReferenceSelect id="user-role" label="Rôle" required state={roles} registration={register('role_id', { required: 'Choisissez un rôle.', validate: value => roles.options.some(role => String(role.id) === String(value)) || 'Choisissez un rôle disponible pour ce magasin.' })} error={errors.role_id} />
           <div className="smtp-field"><label htmlFor="user-statut">Statut <span aria-hidden="true">*</span></label><input id="user-statut" required aria-invalid={Boolean(errors.statut)} aria-describedby={errors.statut ? 'user-statut-error' : undefined} {...register('statut', { required: 'Renseignez le statut.', validate: value => Boolean(value.trim()) || 'Renseignez le statut.' })} />{errors.statut && <p className="smtp-field-error" id="user-statut-error" role="alert">{errors.statut.message}</p>}</div>

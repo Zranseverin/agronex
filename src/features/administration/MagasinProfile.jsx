@@ -9,6 +9,10 @@ import './smtp.css';
 import './magasin.css';
 import useApiOptions from './useApiOptions';
 import ReferenceSelect from './ReferenceSelect';
+import IvorianPhoneField from '../../components/ui/IvorianPhoneField';
+import { internationalPhone, nationalPhone } from '../../components/ui/ivorian-phone';
+import ImageUploadField from '../../components/ui/ImageUploadField';
+import { validateImageUpload } from '../../components/ui/image-upload';
 
 const fields = [
   { key: 'nom', label: 'Nom du magasin', required: true },
@@ -17,8 +21,8 @@ const fields = [
   { key: 'telephone', label: 'Téléphone', type: 'tel' },
   { key: 'cel', label: 'Cellulaire', type: 'tel' },
   { key: 'email', label: 'Adresse e-mail', type: 'email' },
-  { key: 'logo', label: 'URL du logo', asset: true },
-  { key: 'favicon', label: 'URL du favicon', asset: true },
+  { key: 'logo', label: 'Logo', asset: true },
+  { key: 'favicon', label: 'Favicon', asset: true },
   { key: 'region_id', label: 'Région', relation: 'region' },
   { key: 'departement_id', label: 'Département', relation: 'departement' },
   { key: 'commune_id', label: 'Commune', relation: 'commune' },
@@ -26,7 +30,7 @@ const fields = [
 ];
 
 function formValues(profile) {
-  return Object.fromEntries(fields.map(({ key, relation }) => [key, relation ? String(profile[key] ?? '') : profile[key] ?? '']));
+  return Object.fromEntries(fields.map(({ key, relation, type }) => [key, relation ? String(profile[key] ?? '') : type === 'tel' ? nationalPhone(profile[key] ?? '') : profile[key] ?? '']));
 }
 
 function belongsTo(item, relation, parentId) {
@@ -67,14 +71,14 @@ function MagasinDetails({ profile }) {
 
 function MagasinForm({ profile }) {
   const regions = useApiOptions(endpoints.regions);
-  const departements = useApiOptions(endpoints.departements);
-  const communes = useApiOptions(endpoints.communes);
   const { setProfile } = useMagasin();
   const [saveError, setSaveError] = useState('');
   const [saved, setSaved] = useState(false);
   const { register, handleSubmit, reset, setError, setValue, control, formState: { errors, isDirty, dirtyFields, isSubmitting } } = useForm({ defaultValues: formValues(profile) });
   const regionId = useWatch({ control, name: 'region_id' });
   const departementId = useWatch({ control, name: 'departement_id' });
+  const departements = useApiOptions(regionId ? endpoints.departements : null, regionId);
+  const communes = useApiOptions(regionId && departementId ? endpoints.communes : null, `${regionId}:${departementId}`);
   const choices = {
     region: regions,
     departement: { ...departements, options: departements.options.filter(item => belongsTo(item, 'region', regionId)) },
@@ -88,9 +92,14 @@ function MagasinForm({ profile }) {
   }
   async function save(values) {
     setSaveError(''); setSaved(false);
-    const payload = Object.fromEntries(fields.filter(({ key }) => dirtyFields[key]).map(({ key, relation }) => [key, relation ? values[key] === '' ? null : Number(values[key]) : values[key].trim()]));
+    const payload = Object.fromEntries(fields.filter(({ key }) => dirtyFields[key]).map(({ key, relation, type, asset }) => [key, relation ? values[key] === '' ? null : Number(values[key]) : asset && values[key] instanceof File ? values[key] : type === 'tel' ? internationalPhone(values[key]) : values[key].trim()]));
+    let body = payload;
+    if (Object.values(payload).some(value => value instanceof File)) {
+      body = new FormData();
+      for (const [key, value] of Object.entries(payload)) body.append(key, value ?? '');
+    }
     try {
-      const data = await apiClient.patch(endpoints.magasinProfile, payload);
+      const data = await apiClient.patch(endpoints.magasinProfile, body);
       // A 204 response has no body; refresh to obtain the authoritative profile.
       const updated = data && typeof data.nom === 'string' ? data : await apiClient.get(endpoints.magasinProfile);
       if (!updated || typeof updated.nom !== 'string') throw new Error('Invalid profile');
@@ -119,6 +128,8 @@ function MagasinForm({ profile }) {
     <fieldset disabled={isSubmitting}><legend className="sr-only">Profil du magasin</legend>
       <div className="smtp-grid">
         {fields.map(({ key, label, type = 'text', required, relation, asset }) => {
+          if (asset) return <Controller key={key} name={key} control={control} rules={{ validate: validateImageUpload }} render={({ field }) => <ImageUploadField id={`magasin-${key}`} label={label} field={field} error={errors[key]} currentUrl={imageUrl(field.value)} originalValue={profile[key] || ''} />} />;
+          if (type === 'tel') return <Controller key={key} name={key} control={control} rules={{ validate: value => !value || /^\d{10}$/.test(value) || 'Saisissez un numéro ivoirien de 10 chiffres.' }} render={({ field }) => <IvorianPhoneField id={`magasin-${key}`} label={label} field={field} error={errors[key]} />} />;
           if (relation) {
             const disabled = relation === 'departement' ? !regionId : relation === 'commune' ? !regionId || !departementId : false;
             const preserveCurrent = relation === 'region' || (String(regionId) === String(profile.region_id) && (relation !== 'commune' || String(departementId) === String(profile.departement_id)));
@@ -127,9 +138,8 @@ function MagasinForm({ profile }) {
           const rules = {
             ...(required ? { required: `Renseignez le champ « ${label} ».`, validate: value => Boolean(value.trim()) || `Renseignez le champ « ${label} ».` } : {}),
             ...(type === 'email' ? { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Saisissez une adresse e-mail valide.' } } : {}),
-            ...(asset ? { validate: value => !value.trim() || Boolean(imageUrl(value.trim())) || 'Saisissez une URL HTTP(S) ou un chemin d’image.' } : {}),
           };
-          const hint = asset ? 'URL ou chemin de l’image, sans téléversement de fichier.' : null;
+          const hint = null;
           return <div className="smtp-field" key={key}><label htmlFor={`magasin-${key}`}>{label}{required && <span aria-hidden="true"> *</span>}</label><input id={`magasin-${key}`} type={type} required={required} min={relation ? 1 : undefined} step={relation ? 1 : undefined} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `magasin-${key}-error` : hint ? `magasin-${key}-hint` : undefined} {...register(key, rules)} />{errors[key] ? <p className="smtp-field-error" id={`magasin-${key}-error`} role="alert">{errors[key].message}</p> : hint && <p className="magasin-hint" id={`magasin-${key}-hint`}>{hint}</p>}</div>;
         })}
       </div>
