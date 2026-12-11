@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const profile = { id: 7, nom: 'Ancien', prenoms: 'Jean', email: 'profil@example.com', telephone: '+2250700000000', photo: '', role_id: 2, role: { id: 2, code: 'gestionnaire', libelle: 'Gestionnaire' }, magasin_id: 9, magasin: { id: 9, nom: 'Mon magasin' }, statut: 'actif' };
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => !sessionStorage.getItem('agronex.auth') && sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'profile-token', expiresAt: Date.now() + 3600000, user: { id: 7, nom: 'Ancien', email: 'profil@example.com', role: 'Gestionnaire' } })));
+  await page.addInitScript(() => !sessionStorage.getItem('agronex.auth') && sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'profile-token', expiresAt: Date.now() + 3600000, user: { permissions: ['dashboard.view', 'profile.view', 'profile.edit', 'store.view'], id: 7, nom: 'Ancien', email: 'profil@example.com', role: 'Gestionnaire' } })));
   await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { nom: 'Magasin Central' } }));
 });
 

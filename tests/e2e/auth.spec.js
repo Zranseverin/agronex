@@ -12,7 +12,7 @@ test('connexion : validation et affichage du mot de passe', async ({ page }) => 
 
 test('une réponse sans jeton ne permet pas la connexion', async ({ page }) => {
   await page.route('**/auth/login', route => route.fulfill({ json: { ok: true } }));
-  await page.route('**/auth/me', route => route.fulfill({ status: 401, json: { message: 'Unauthorized' } }));
+  await page.route('**/auth/me/', route => route.fulfill({ status: 401, json: { message: 'Unauthorized' } }));
   await page.goto('/login');
   await page.locator('#email').fill('test@example.com');
   await page.locator('#password').fill('secret-test');
@@ -23,7 +23,7 @@ test('une réponse sans jeton ne permet pas la connexion', async ({ page }) => {
 
 test('connexion Bearer : session et ouverture du tableau de bord', async ({ page }) => {
   let meCalls = 0;
-  await page.route('**/auth/me', route => {
+  await page.route('**/auth/me/', route => {
     meCalls += 1;
     return route.fulfill({ status: 404 });
   });
@@ -32,7 +32,7 @@ test('connexion Bearer : session et ouverture du tableau de bord', async ({ page
     expect(route.request().postDataJSON()).toEqual({ email: 'test@example.com', password: 'secret-test' });
     await route.fulfill({ json: {
       access_token: 'test-access-token', token_type: 'Bearer', expires_in: 3600,
-      user: { id: 1, nom: 'Administrateur', email: 'test@example.com' },
+      user: { permissions: ['dashboard.view'], id: 1, nom: 'Administrateur', email: 'test@example.com' },
     } });
   });
   await page.goto('/login');

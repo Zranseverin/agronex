@@ -109,7 +109,7 @@ test.beforeEach(async ({ page }) => {
     communes: [{ id: 3, libelle: 'Plateau', departement_id: 2 }, { id: 6, libelle: 'Yamoussoukro centre', departement: { id: 4 } }, { id: 7, libelle: 'Attiégouakro centre', departement: 5 }],
   };
   await page.route(/\/api\/v1\/(regions|departements|communes)\/$/, route => route.fulfill({ json: localities[new URL(route.request().url()).pathname.split('/').at(-2)] }));
-  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'profile-test-token', expiresAt: Date.now() + 3600000, user: { nom: 'Administrateur', magasin: { nom: 'Ancien nom' } } })));
+  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'profile-test-token', expiresAt: Date.now() + 3600000, user: { permissions: ['dashboard.view', 'store.view', 'store.edit'], nom: 'Administrateur', magasin: { nom: 'Ancien nom' } } })));
 });
 
 test('magasin : les localités sont choisies par libellé et envoyées par identifiant', async ({ page }) => {

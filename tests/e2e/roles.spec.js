@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 const permissions = [
   { id: 11, code: 'achats.consulter', libelle: 'Consulter', module: 'Achats et pesées', magasin_id: 9 },
@@ -10,7 +10,7 @@ const metadata = { actions: { POST: { code: { required: true, max_length: 30 }, 
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'roles-test-token', expiresAt: Date.now() + 3600000, user: { nom: 'Administrateur' } }));
+    sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'roles-test-token', expiresAt: Date.now() + 3600000, user: { permissions: ['dashboard.view', 'roles.view', 'roles.create', 'roles.edit', 'roles.delete', 'store.view'], nom: 'Administrateur' } }));
     localStorage.setItem('agronex.roles-preview.v1', JSON.stringify([{ id: 'local', libelle: 'Ancien rôle local', permissions: [] }]));
   });
   await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { id: 9, nom: 'Magasin Central' } }));

@@ -4,6 +4,8 @@ test('dashboard statique : contenu de la maquette et affichage adaptatif', async
   if (testInfo.project.name === 'desktop') await page.setViewportSize({ width: 1676, height: 837 });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'dashboard-token', expiresAt: Date.now() + 3600000, user: { permissions: ['dashboard.view', 'achats.view', 'achats.create', 'production.view', 'finances.view', 'prix.view', 'store.view'] } })));
+  await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { nom: 'Abidjan' } }));
   await page.goto('/dashboard');
   await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
   await expect(page.getByLabel('Indicateurs').locator('article')).toHaveCount(8);
@@ -32,7 +34,7 @@ test('dashboard : la déconnexion efface la session', async ({ page }) => {
   await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { id: 1, nom: 'Abidjan' } }));
   await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({
     accessToken: 'test-token', expiresAt: Date.now() + 3600000,
-    user: { nom: 'Administrateur', role: 'Gestionnaire', magasin: { nom: 'Abidjan' } },
+    user: { permissions: ['dashboard.view', 'achats.view', 'achats.create', 'production.view', 'finances.view', 'prix.view', 'store.view'], nom: 'Administrateur', role: 'Gestionnaire', magasin: { nom: 'Abidjan' } },
   })));
   await page.goto('/dashboard');
   const account = page.getByRole('button', { name: 'Administrateur', exact: true });

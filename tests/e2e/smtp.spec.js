@@ -4,7 +4,7 @@ const configuration = { id: 1, magasin_id: 1, host: 'smtp.example.com', port: 58
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { id: 1, nom: 'Abidjan' } }));
-  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'smtp-test-token', expiresAt: Date.now() + 3600000, user: { nom: 'Administrateur', magasin: { nom: 'Abidjan' } } })));
+  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'smtp-test-token', expiresAt: Date.now() + 3600000, user: { permissions: ['dashboard.view', 'settings.view', 'settings.edit', 'store.view'], nom: 'Administrateur', magasin: { nom: 'Abidjan' } } })));
 });
 
 test('SMTP : navigation, lecture et enregistrement authentifié', async ({ page }, testInfo) => {

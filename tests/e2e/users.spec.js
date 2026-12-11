@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'users-test-token', expiresAt: Date.now() + 3600000, user: { nom: 'Administrateur' } })));
+  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'users-test-token', expiresAt: Date.now() + 3600000, user: { permissions: ['dashboard.view', 'accounts.create', 'store.view'], nom: 'Administrateur' } })));
   await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { id: 9, nom: 'Magasin Central' } }));
   await page.route(/\/api\/v1\/roles\/.*$/, route => {
     expect(route.request().headers().authorization).toBe('Bearer users-test-token');

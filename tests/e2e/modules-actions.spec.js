@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { applicationModules } from '../../src/config/application-permissions';
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'modules-token', expiresAt: Date.now() + 3600000, user: { nom: 'Admin' } })));
+  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'modules-token', expiresAt: Date.now() + 3600000, user: { permissions: ['dashboard.view', 'permissions.view', 'permissions.create', 'permissions.edit', 'permissions.delete', 'store.view'], nom: 'Admin' } })));
   await page.route('**/api/v1/magasins/profil/', route => route.fulfill({ json: { nom: 'Central' } }));
 });
 
