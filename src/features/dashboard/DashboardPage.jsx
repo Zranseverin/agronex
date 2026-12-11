@@ -1,5 +1,9 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { authApi } from '../auth/api/auth.api';
+import { getSessionUser, updateSessionUser } from '../auth/session';
+import { getAccessToken } from '../auth/session';
+import { useAccess } from '../auth/useAccess';
+import { useEffect, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import Sidebar from '../../components/layout/Sidebar';
 import { clearSession } from '../auth/session';
@@ -40,6 +44,15 @@ const financing = [
 ];
 
 export default function DashboardPage({ configuration = false, magasinProfile = false, editMagasin = false, createUser = false, rolesPermissions = false, userProfile = false, modulesActions = false }) {
+  const can = useAccess();
+  useEffect(() => {
+    const user = getSessionUser();
+    if (!user || user.is_superuser === true || Array.isArray(user.permissions) || Array.isArray(user.role?.permissions)) return;
+    let active = true;
+    authApi.me().then(data => { if (active) updateSessionUser(data); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  const requiredPermission = modulesActions ? "permissions.view" : userProfile ? "profile.view" : rolesPermissions ? "roles.view" : createUser ? "accounts.create" : magasinProfile ? (editMagasin ? "store.edit" : "store.view") : configuration ? "settings.view" : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   function logout() {
@@ -47,48 +60,50 @@ export default function DashboardPage({ configuration = false, magasinProfile = 
     navigate('/login', { replace: true });
   }
 
+  if (!getAccessToken()) return <Navigate to="/login" replace />;
+  const allowed = requiredPermission ? can(requiredPermission) : ["dashboard.view", "achats.view", "production.view", "finances.view", "prix.view"].some(can);
   return <MagasinProvider><div className="reference-dashboard">
     <Sidebar isOpen={menuOpen} onClose={() => setMenuOpen(false)} onLogout={logout} />
     <div className="reference-workspace">
     <Navbar onLogout={logout} isOpen={menuOpen} onMenuToggle={() => setMenuOpen(value => !value)} />
     <main id="main" className="reference-main">
-      {modulesActions ? <ModulesActions /> : userProfile ? <UserProfile /> : rolesPermissions ? <RolesPermissions /> : createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
-      <header id="overview" className="reference-heading">
+      {!allowed ? <div role="alert"><h1>Accès non autorisé</h1><p>Vous ne disposez pas des permissions nécessaires pour consulter cette page.</p></div> : modulesActions ? <ModulesActions /> : userProfile ? <UserProfile /> : rolesPermissions ? <RolesPermissions /> : createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
+      {can("dashboard.view") && <><header id="overview" className="reference-heading">
         <div><h1>Tableau de bord</h1><p>Campagne 2026/2027 · données de démonstration, fictives</p></div>
-        <button type="button" className="reference-new-purchase">Nouvel achat</button>
+        {can("achats.create") && <button type="button" className="reference-new-purchase">Nouvel achat</button>}
       </header>
       <section aria-label="Indicateurs" className="reference-metrics">
         {metrics.map(([label, value, detail, tone]) => <article key={label} className={`reference-metric tone-${tone}`}>
           <div className="reference-metric-label">{label}</div><div className="reference-metric-value">{value}</div><div className="reference-metric-detail">{detail}</div>
         </article>)}
-      </section>
+      </section></>}
       <div className="reference-row reference-production-row">
-        <section id="production" className="reference-panel reference-production">
+        {can("production.view") && <section id="production" className="reference-panel reference-production">
           <h2>Production — champ CAC-001</h2><p>Déclaré, récolté et acheté restent séparés</p>
           {production.map(([label, value, percent, tone]) => <div className="reference-production-item" key={label}>
             <div className="reference-production-label"><span>{label}</span><strong>{value}</strong></div>
             <div className="reference-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={5000} aria-valuenow={percent * 50}><div className={`tone-${tone}`} style={{ width: `${percent}%` }} /></div>
           </div>)}
-        </section>
-        <section className="reference-panel reference-alerts">
+        </section>}
+        {can("dashboard.view") && <section className="reference-panel reference-alerts">
           <h2>Alertes</h2><ul>
             <li><strong className="reference-danger">Impayé</strong><br />150 000 FCFA restent à régler à un planteur</li>
             <li><strong className="reference-warning">Écart de suivi</strong><br />CAC-001 : 800 kg entre déclaré et récolté</li>
             <li><strong className="reference-warning">Fonds à justifier</strong><br />Solde de caisse d’un acheteur terrain à rapprocher</li>
           </ul>
-        </section>
+        </section>}
       </div>
       <div className="reference-row reference-purchases-row">
-        <section id="purchases" className="reference-panel reference-purchases">
+        {can("achats.view") && <section id="purchases" className="reference-panel reference-purchases">
           <h2>Derniers achats</h2><div className="reference-table-wrap" tabIndex={0} role="region" aria-label="Tableau des derniers achats"><table>
             <thead><tr>{['Reçu', 'Fournisseur', 'Produit', 'Poids net', 'Montant (FCFA)', 'Statut'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
             <tbody>{purchases.map(row => <tr key={row[0]}>{row.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody>
           </table></div>
-        </section>
-        <section id="financing" className="reference-panel reference-financing">
+        </section>}
+        {(can("finances.view") || can("prix.view")) && <section id="financing" className="reference-panel reference-financing">
           <h2>Financement terrain</h2>
           {financing.map(([label, value]) => <div className="reference-financing-row" key={label}><span>{label}</span><strong>{value}</strong></div>)}
-        </section>
+        </section>}
       </div>
       </>}
     </main>

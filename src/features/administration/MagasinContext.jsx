@@ -1,3 +1,4 @@
+import { useAccess } from '../auth/useAccess';
 import { useEffect, useState } from 'react';
 import { apiClient } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
@@ -6,11 +7,14 @@ import { getAccessToken } from '../auth/session';
 import { MagasinContext, magasinError } from './magasin-state';
 
 export function MagasinProvider({ children }) {
+  const can = useAccess();
+  const allowed = can("store.view") || can("store.edit");
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (!allowed) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -29,7 +33,7 @@ export function MagasinProvider({ children }) {
     }
     load();
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, allowed]);
   function reload() { setLoading(true); setError(''); setAttempt(value => value + 1); }
   return <MagasinContext.Provider value={{ profile, loading, error, reload, setProfile }}>{children}</MagasinContext.Provider>;
 }

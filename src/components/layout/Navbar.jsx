@@ -1,3 +1,4 @@
+import { useAccess } from '../../features/auth/useAccess';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LogOut, Menu, Store, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -11,6 +12,7 @@ function displayName(value) {
 }
 
 export default function Navbar({ onLogout, isOpen, onMenuToggle }) {
+  const can = useAccess();
   const [accountOpen, setAccountOpen] = useState(false);
   const [, refreshUser] = useState(0);
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function Navbar({ onLogout, isOpen, onMenuToggle }) {
   }, [accountOpen]);
   return <>
     <header className="reference-navbar">
-      <div className="reference-navbar-brand"><button type="button" className="reference-menu-toggle" aria-label="Ouvrir le menu" aria-expanded={isOpen} onClick={onMenuToggle}><Menu size={20} aria-hidden="true" /></button><Link className="reference-magasin-link" to="/magasin/profil">{magasinName || 'Profil du magasin'}</Link></div>
+      <div className="reference-navbar-brand"><button type="button" className="reference-menu-toggle" aria-label="Ouvrir le menu" aria-expanded={isOpen} onClick={onMenuToggle}><Menu size={20} aria-hidden="true" /></button>{can("store.view") ? <Link className="reference-magasin-link" to="/magasin/profil">{magasinName || 'Profil du magasin'}</Link> : <span>{magasinName}</span>}</div>
       <div className="reference-navbar-actions">
         <span>Campagne 2026/2027</span>
         <div className="reference-account" ref={accountRef} onBlur={event => {
@@ -61,8 +63,8 @@ export default function Navbar({ onLogout, isOpen, onMenuToggle }) {
               <div><dt>Rôle</dt><dd>{role}</dd></div>
               <div><dt>Magasin</dt><dd>{magasin}</dd></div>
             </dl>
-            <Link className="reference-account-link" to="/mon-profil" onClick={() => setAccountOpen(false)}><UserRound size={16} aria-hidden="true" />Mon profil</Link>
-            <Link className="reference-account-link" to="/magasin/profil" onClick={() => setAccountOpen(false)}><Store size={16} aria-hidden="true" />Profil du magasin</Link>
+            {can("profile.view") && <Link className="reference-account-link" to="/mon-profil" onClick={() => setAccountOpen(false)}><UserRound size={16} aria-hidden="true" />Mon profil</Link>}
+            {can("store.view") && <Link className="reference-account-link" to="/magasin/profil" onClick={() => setAccountOpen(false)}><Store size={16} aria-hidden="true" />Profil du magasin</Link>}
             <button type="button" onClick={() => { setAccountOpen(false); onLogout(); }}><LogOut size={16} aria-hidden="true" />Se déconnecter</button>
           </div>}
         </div>
