@@ -16,6 +16,10 @@ export default function App() {
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/campagnes" element={<DashboardPage campaignMode="list" />} />
+        <Route path="/campagnes/nouvelle" element={<DashboardPage campaignMode="create" />} />
+        <Route path="/campagnes/:id" element={<DashboardPage campaignMode="detail" />} />
+        <Route path="/campagnes/:id/modifier" element={<DashboardPage campaignMode="edit" />} />
         <Route path="/mon-profil" element={<DashboardPage userProfile />} />
         <Route path="/administration/configuration" element={<DashboardPage configuration />} />
         <Route path="/magasin/profil" element={<DashboardPage magasinProfile />} />

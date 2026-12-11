@@ -1,5 +1,6 @@
 // Contrat provisoire à aligner avec le futur backend.
 export const endpoints = {
+  campagnes: '/campagnes/',
   journalAudit: '/journal-audit/',
   journalConnexions: '/journal-connexions/',
   users: '/compte/users/',

@@ -1,0 +1,9 @@
+.campagne-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.campagne-detail-actions { margin-top: 24px; }
+.campagne-form h2 { margin: 0 0 24px; color: var(--reference-brand); font-size: 17px; }
+.campagne-primary { background: var(--reference-brand); color: white; }
+.campagne-primary:hover { color: var(--reference-brand); }
+.campagne-danger { color: var(--reference-red); border-color: #edbaba; }
+.campagne-en_cours { color: #166534; background: #dcfce7; }
+.campagne-terminee { color: #475569; background: #f1f5f9; }
+@media (max-width: 600px) { .campagne-actions { width: 100%; } .campagne-actions > * { flex: 1; } }

@@ -7,7 +7,7 @@ import './Sidebar.css';
 
 const modules = [
   { permission: 'dashboard.view', label: 'Tableau de bord', icon: LayoutDashboard, target: '#overview' },
-  { permission: 'campagnes.view', label: 'Campagnes', icon: CalendarDays },
+  { permission: 'campagnes.view', label: 'Campagnes', icon: CalendarDays, target: '/campagnes' },
   { permission: 'planteurs.view', label: 'Planteurs et fournisseurs', icon: Users },
   { permission: 'achats.view', label: 'Achats et pesées', icon: Scale, target: '#purchases' },
   { permission: 'stocks.view', label: 'Stocks et magasins', icon: Package },
@@ -34,6 +34,7 @@ export default function Sidebar({ isOpen, onClose, onLogout }) {
   const visibleModules = modules.filter(item => can(item.permission));
   const visibleAdministration = administrationItems.filter(item => can(item.permission));
   const { pathname } = useLocation();
+  const active = target => target.startsWith('/') ? pathname === target || pathname.startsWith(`${target}/`) : target === '#overview' && pathname === '/dashboard';
   const configurationActive = pathname.startsWith('/administration/');
   const [administrationOpen, setAdministrationOpen] = useState(configurationActive);
   return <>
@@ -42,8 +43,8 @@ export default function Sidebar({ isOpen, onClose, onLogout }) {
       <Link to="/dashboard#overview" className="dash-brand" onClick={onClose}><img src={logo} alt="AGRONEX" width="280" height="337" /><span>AGRONEX<small>Gestion agricole</small></span></Link>
       <button className="dash-close-menu dash-icon-button" aria-label="Fermer le menu" onClick={onClose}><X size={20} /></button>
       <p className="dash-nav-label">ESPACE DE GESTION</p>
-      <nav aria-label="Modules">{visibleModules.map(({ label, icon: Icon, target, permission }) => target ?
-        <Link key={label} to={`/dashboard${target}`} className={`dash-nav-item ${permission === 'dashboard.view' && !configurationActive ? 'active' : ''}`} aria-current={permission === 'dashboard.view' && !configurationActive ? 'page' : undefined} onClick={onClose}><Icon size={19} aria-hidden="true" /><span>{label}</span>{permission === 'dashboard.view' && !configurationActive && <i />}</Link> :
+      <nav aria-label="Modules">{visibleModules.map(({ label, icon: Icon, target }) => target ?
+        <Link key={label} to={target.startsWith('/') ? target : `/dashboard${target}`} className={`dash-nav-item ${active(target) ? 'active' : ''}`} aria-current={active(target) ? 'page' : undefined} onClick={onClose}><Icon size={19} aria-hidden="true" /><span>{label}</span>{active(target) && <i />}</Link> :
         <button key={label} className="dash-nav-item" disabled title="Module à venir"><Icon size={19} aria-hidden="true" /><span>{label}</span><small>Bientôt</small></button>)}</nav>
       <div className="dash-sidebar-bottom">{visibleAdministration.length > 0 && <><p className="dash-nav-label">CONFIGURATION</p>
         <button type="button" className="dash-nav-item dash-admin-toggle" aria-expanded={administrationOpen} aria-controls="administration-submenu" onClick={() => setAdministrationOpen(open => !open)}>

@@ -16,6 +16,7 @@ import RolesPermissions from '../administration/RolesPermissions';
 import UserProfile from '../auth/UserProfile';
 import ModulesActions from '../administration/ModulesActions';
 import Journals from '../administration/Journals';
+import Campagnes from '../campagnes/Campagnes';
 
 const metrics = [
   ['Achats du jour', '1 000 000 FCFA', '500 kg de café', 'teal'],
@@ -44,7 +45,7 @@ const financing = [
   ['Quantité livrée', '300 kg'], ['Quantité non livrée', '200 kg'],
 ];
 
-export default function DashboardPage({ configuration = false, magasinProfile = false, editMagasin = false, createUser = false, rolesPermissions = false, userProfile = false, modulesActions = false, journal = null }) {
+export default function DashboardPage({ configuration = false, magasinProfile = false, editMagasin = false, createUser = false, rolesPermissions = false, userProfile = false, modulesActions = false, journal = null, campaignMode = null }) {
   'use no memo';
   const can = useAccess();
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function DashboardPage({ configuration = false, magasinProfile = 
     authApi.me().then(data => { if (active) updateSessionUser(data); }).catch(() => {});
     return () => { active = false; };
   }, []);
-  const requiredPermission = journal ? (journal === 'audit' ? 'journal_audit.view' : 'journal_connexions.view') : modulesActions ? "permissions.view" : userProfile ? "profile.view" : rolesPermissions ? "roles.view" : createUser ? "accounts.create" : magasinProfile ? (editMagasin ? "store.edit" : "store.view") : configuration ? "settings.view" : null;
+  const requiredPermission = campaignMode ? `campagnes.${campaignMode === 'create' ? 'create' : campaignMode === 'edit' ? 'edit' : 'view'}` : journal ? (journal === 'audit' ? 'journal_audit.view' : 'journal_connexions.view') : modulesActions ? "permissions.view" : userProfile ? "profile.view" : rolesPermissions ? "roles.view" : createUser ? "accounts.create" : magasinProfile ? (editMagasin ? "store.edit" : "store.view") : configuration ? "settings.view" : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   function logout() {
@@ -70,7 +71,7 @@ export default function DashboardPage({ configuration = false, magasinProfile = 
     <div className="reference-workspace">
     <Navbar onLogout={logout} isOpen={menuOpen} onMenuToggle={() => setMenuOpen(value => !value)} />
     <main id="main" className="reference-main">
-      {!allowed ? <header className="reference-heading"><h1>Bienvenue</h1></header> : journal ? <Journals key={journal} kind={journal} /> : modulesActions ? <ModulesActions /> : userProfile ? <UserProfile /> : rolesPermissions ? <RolesPermissions /> : createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
+      {!allowed ? <header className="reference-heading"><h1>Bienvenue</h1></header> : campaignMode ? <Campagnes key={campaignMode} mode={campaignMode} /> : journal ? <Journals key={journal} kind={journal} /> : modulesActions ? <ModulesActions /> : userProfile ? <UserProfile /> : rolesPermissions ? <RolesPermissions /> : createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
       {can("dashboard.view") && <><header id="overview" className="reference-heading">
         <div><h1>Tableau de bord</h1><p>Campagne 2026/2027 · données de démonstration, fictives</p></div>
         {can("achats.create") && <button type="button" className="reference-new-purchase">Nouvel achat</button>}
