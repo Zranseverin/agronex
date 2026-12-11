@@ -1,6 +1,8 @@
 // Codes shared by every store. Keep the codes enforced by the API unchanged.
 const crud = ['view', 'create', 'edit', 'delete'];
 const definitions = [
+  ['journal_audit', 'Journal d’audit', ['view']],
+  ['journal_connexions', 'Journal de connexion', ['view']],
   ['dashboard', 'Tableau de bord', ['view']],
   ['campagnes', 'Campagnes', [...crud, 'close']],
   ['planteurs', 'Planteurs et fournisseurs', crud],

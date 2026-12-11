@@ -5,9 +5,9 @@ import { getSessionUser } from './session';
 export function canAccess(user, code) {
   if (!user) return false;
   if (user.is_superuser === true) return true;
-  const permissions = user.permissions ?? user.role?.permissions ?? [];
-  return Array.isArray(permissions) && permissions.some(permission =>
-    (typeof permission === 'string' ? permission : permission?.code) === code);
+  return [user.permissions, user.role?.permissions].some(permissions =>
+    Array.isArray(permissions) && permissions.some(permission =>
+      (typeof permission === 'string' ? permission : permission?.code) === code));
 }
 
 export function useAccess() {

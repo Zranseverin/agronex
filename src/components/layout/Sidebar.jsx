@@ -1,7 +1,7 @@
 import { useAccess } from '../../features/auth/useAccess';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarDays, ChartNoAxesCombined, ChevronDown, HandCoins, LayoutDashboard, Leaf, LogOut, Package, Scale, Settings, ShieldCheck, SlidersHorizontal, Sprout, Store, Truck, UserPlus, Users, Wallet, X } from 'lucide-react';
+import { CalendarDays, ChartNoAxesCombined, ChevronDown, ClipboardList, HandCoins, LayoutDashboard, Leaf, LogIn, LogOut, Package, Scale, Settings, ShieldCheck, SlidersHorizontal, Sprout, Store, Truck, UserPlus, Users, Wallet, X } from 'lucide-react';
 import logo from '../../assets/logo-agronex.png';
 import './Sidebar.css';
 
@@ -19,6 +19,8 @@ const modules = [
 ];
 
 const administrationItems = [
+  { permission: 'journal_audit.view', label: 'Journal d’audit', icon: ClipboardList, target: '/administration/journal-audit' },
+  { permission: 'journal_connexions.view', label: 'Journal de connexion', icon: LogIn, target: '/administration/journal-connexions' },
   { permission: 'settings.view', label: 'Configuration', icon: SlidersHorizontal, target: '/administration/configuration' },
   { permission: 'store.edit', label: 'Mise à jour du profil magasin', icon: Store, target: '/administration/magasin' },
   { permission: 'accounts.create', label: 'Création de compte', icon: UserPlus, target: '/administration/comptes/nouveau' },
@@ -27,6 +29,7 @@ const administrationItems = [
 ];
 
 export default function Sidebar({ isOpen, onClose, onLogout }) {
+  'use no memo';
   const can = useAccess();
   const visibleModules = modules.filter(item => can(item.permission));
   const visibleAdministration = administrationItems.filter(item => can(item.permission));

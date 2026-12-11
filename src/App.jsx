@@ -23,6 +23,10 @@ export default function App() {
         <Route path="/administration/comptes/nouveau" element={<DashboardPage createUser />} />
         <Route path="/administration/roles" element={<DashboardPage rolesPermissions />} />
         <Route path="/administration/modules-actions" element={<DashboardPage modulesActions />} />
+        <Route path="/administration/journal-audit" element={<DashboardPage journal="audit" />} />
+        <Route path="/administration/journal-audit/:id" element={<DashboardPage journal="audit" />} />
+        <Route path="/administration/journal-connexions" element={<DashboardPage journal="connexions" />} />
+        <Route path="/administration/journal-connexions/:id" element={<DashboardPage journal="connexions" />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
       </Suspense>
