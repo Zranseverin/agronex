@@ -1,3 +1,4 @@
+import { useAccess } from '../auth/useAccess';
 import { useEffect, useRef, useState } from 'react';
 import { CheckCheck, KeyRound, Plus, Save, Search, ShieldCheck, Trash2, UsersRound } from 'lucide-react';
 import { endpoints } from '../../api/endpoints';
@@ -10,6 +11,7 @@ import './magasin.css';
 import './roles-permissions.css';
 
 export default function RolesPermissions() {
+  const can = useAccess();
   const roles = useApiOptions(endpoints.roles);
   const catalog = useAccessModules();
   const contract = useRoleContract();
@@ -37,6 +39,7 @@ export default function RolesPermissions() {
   }
 
   async function saveRole(draft) {
+    if (!can(newRole ? "roles.create" : "roles.edit")) return;
     setBusy(true);
     setMessage('');
     try {
@@ -58,6 +61,7 @@ export default function RolesPermissions() {
   }
 
   async function deleteRole() {
+    if (!can("roles.delete")) return;
     setBusy(true);
     setDeleteError('');
     try {
@@ -71,7 +75,7 @@ export default function RolesPermissions() {
   }
 
   return <section className="smtp-settings" aria-labelledby="access-title">
-    <header className="reference-heading"><div><p className="smtp-breadcrumb">Administration / Gestion des accès</p><h1 id="access-title">Rôles et permissions</h1><p>Gérez les rôles et les actions autorisées pour le magasin connecté.</p></div><button type="button" className="access-heading-action" disabled={busy} onClick={() => openRole(null)}><Plus size={18} aria-hidden="true" />Nouveau rôle</button></header>
+    <header className="reference-heading"><div><p className="smtp-breadcrumb">Administration / Gestion des accès</p><h1 id="access-title">Rôles et permissions</h1><p>Gérez les rôles et les actions autorisées pour le magasin connecté.</p></div>{can("roles.create") && <button type="button" className="access-heading-action" disabled={busy} onClick={() => openRole(null)}><Plus size={18} aria-hidden="true" />Nouveau rôle</button>}</header>
     {message && <p className="smtp-message smtp-success" role="status">{message}</p>}
     {deleteError && <p className="smtp-message smtp-error" role="alert">{deleteError}</p>}
     <div className="access-layout">
@@ -91,6 +95,8 @@ export default function RolesPermissions() {
 }
 
 function RoleEditor({ role, contract, catalog, busy, onSave, onDelete, onDirty }) {
+  const can = useAccess();
+  const canSave = can(role ? "roles.edit" : "roles.create");
   const [name, setName] = useState(role ? roleName(role) : '');
   const [code, setCode] = useState(role?.code ?? '');
   const [description, setDescription] = useState(role?.description ?? '');
@@ -120,7 +126,7 @@ function RoleEditor({ role, contract, catalog, busy, onSave, onDelete, onDirty }
   }
   async function submit(event) {
     event.preventDefault();
-    if (busy || !contract || catalog.loading || catalog.error) return;
+    if (!canSave || busy || !contract || catalog.loading || catalog.error) return;
     if (!name.trim()) { setErrors({ name: 'Renseignez le nom du rôle.' }); nameRef.current?.focus(); return; }
     if (contract.code?.required && !code.trim()) { setErrors({ code: 'Renseignez le code du rôle.' }); codeRef.current?.focus(); return; }
     const originalIds = [...allPermissions.map(permission => permission.id), ...(role?.permissions ?? [])];
@@ -136,6 +142,7 @@ function RoleEditor({ role, contract, catalog, busy, onSave, onDelete, onDirty }
     <div className="access-card-title"><ShieldCheck size={22} aria-hidden="true" /><h2 id="role-editor-title">{role ? roleName(role) : 'Nouveau rôle'}</h2></div>
     {serverError && <p className="smtp-message smtp-error" role="alert">{serverError}</p>}
     <fieldset disabled={busy}>
+    <fieldset disabled={!canSave}>
     <div className="smtp-field"><label htmlFor="role-name">Nom du rôle <span aria-hidden="true">*</span></label><input ref={nameRef} id="role-name" value={name} onChange={event => { setName(event.target.value); setErrors(current => ({ ...current, name: '' })); changed(); }} placeholder="Ex. : Responsable du magasin" maxLength={150} required aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'role-name-error' : undefined} />{errors.name && <p className="smtp-field-error" role="alert" id="role-name-error">{errors.name}</p>}</div>
     {contract?.code && <div className="smtp-field access-description"><label htmlFor="role-code">Code du rôle{contract.code.required && <span aria-hidden="true"> *</span>}</label><input ref={codeRef} id="role-code" value={code} onChange={event => { setCode(event.target.value); setErrors(current => ({ ...current, code: '' })); changed(); }} placeholder="Ex. : RESPONSABLE_MAGASIN" required={contract.code.required} maxLength={contract.code.max_length || 100} aria-invalid={Boolean(errors.code)} aria-describedby={errors.code ? 'role-code-error' : undefined} />{errors.code && <p className="smtp-field-error" role="alert" id="role-code-error">{errors.code}</p>}</div>}
     {contract?.description && <div className="smtp-field access-description"><label htmlFor="role-description">Description</label><textarea id="role-description" value={description} onChange={event => { setDescription(event.target.value); changed(); }} placeholder="Décrivez les responsabilités de ce rôle." rows={2} maxLength={500} aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? 'role-description-error' : undefined} />{errors.description && <p className="smtp-field-error" role="alert" id="role-description-error">{errors.description}</p>}</div>}
@@ -143,7 +150,7 @@ function RoleEditor({ role, contract, catalog, busy, onSave, onDelete, onDirty }
       {catalog.loading ? <p role="status">Chargement des permissions…</p> : catalog.error ? <div className="smtp-message smtp-error" role="alert"><p>{catalog.error}</p><button type="button" onClick={catalog.retry}>Recharger les permissions</button></div> : <>
       {unknownCount > 0 && <p className="access-note">{unknownCount} permission(s) déjà associée(s) ne figurent pas dans ce catalogue. Elles seront conservées à l’enregistrement.</p>}
       <label className="access-search"><span className="sr-only">Rechercher un module</span><Search size={17} aria-hidden="true" /><input type="search" placeholder="Rechercher un module…" value={moduleSearch} onChange={event => setModuleSearch(event.target.value)} /></label>
-      <div className="access-bulk"><button type="button" onClick={() => selectPermissions(allIds, true)} disabled={!allIds.length}><CheckCheck size={16} aria-hidden="true" />Tout sélectionner</button><button type="button" onClick={() => selectPermissions(allIds, false)} disabled={!allIds.length}>Tout désélectionner</button></div>
+      {canSave && <div className="access-bulk"><button type="button" onClick={() => selectPermissions(allIds, true)} disabled={!allIds.length}><CheckCheck size={16} aria-hidden="true" />Tout sélectionner</button><button type="button" onClick={() => selectPermissions(allIds, false)} disabled={!allIds.length}>Tout désélectionner</button></div>}
       {!visibleModules.length ? <p className="access-empty">{catalog.modules.length ? 'Aucun module ne correspond à votre recherche.' : 'Aucune permission disponible.'}</p> : <div className="access-modules">{visibleModules.map(module => {
         const ids = module.permissions.map(permission => String(permission.id));
         const count = ids.filter(id => permissions.includes(id)).length;
@@ -152,8 +159,9 @@ function RoleEditor({ role, contract, catalog, busy, onSave, onDelete, onDirty }
       </>}
       {errors.permissions && <p className="smtp-field-error" role="alert">{errors.permissions}</p>}
     </div>
-    <div className="access-editor-footer">{role ? <button type="button" className="access-delete" onClick={() => setConfirmDelete(true)}><Trash2 size={16} aria-hidden="true" />Supprimer le rôle</button> : <span>{dirty ? 'Modifications non enregistrées' : 'Nouveau rôle'}</span>}<button type="submit" className="access-save" disabled={busy || !contract || catalog.loading || Boolean(catalog.error) || (Boolean(role) && !dirty)}><Save size={16} aria-hidden="true" />{busy ? 'Enregistrement…' : 'Enregistrer le rôle'}</button></div>
-    {confirmDelete && <div className="smtp-message smtp-error" role="alert"><p>Supprimer le rôle « {roleName(role)} » ? Un rôle déjà attribué ne peut pas être supprimé.</p><div className="access-bulk"><button type="button" onClick={() => setConfirmDelete(false)}>Annuler</button><button type="button" className="access-delete" onClick={onDelete}>Confirmer la suppression</button></div></div>}
+    </fieldset>
+    <div className="access-editor-footer">{role && can("roles.delete") ? <button type="button" className="access-delete" onClick={() => setConfirmDelete(true)}><Trash2 size={16} aria-hidden="true" />Supprimer le rôle</button> : <span>{dirty ? 'Modifications non enregistrées' : 'Nouveau rôle'}</span>}{canSave && <button type="submit" className="access-save" disabled={busy || !contract || catalog.loading || Boolean(catalog.error) || (Boolean(role) && !dirty)}><Save size={16} aria-hidden="true" />{busy ? 'Enregistrement…' : 'Enregistrer le rôle'}</button>}</div>
+    {can("roles.delete") && confirmDelete && <div className="smtp-message smtp-error" role="alert"><p>Supprimer le rôle « {roleName(role)} » ? Un rôle déjà attribué ne peut pas être supprimé.</p><div className="access-bulk"><button type="button" onClick={() => setConfirmDelete(false)}>Annuler</button><button type="button" className="access-delete" onClick={onDelete}>Confirmer la suppression</button></div></div>}
     </fieldset>
   </form>;
 }

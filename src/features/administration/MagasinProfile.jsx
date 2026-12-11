@@ -1,3 +1,4 @@
+import { useAccess } from '../auth/useAccess';
 import { Link } from 'react-router-dom';
 import { Save, Store } from 'lucide-react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -53,9 +54,10 @@ function dateLabel(value) {
 }
 
 export default function MagasinProfile({ edit }) {
+  const can = useAccess();
   const { profile, loading, error, reload } = useMagasin();
   return <section className="smtp-settings" aria-labelledby="magasin-title">
-    <header className="reference-heading"><div><p className="smtp-breadcrumb">{edit ? 'Administration / Profil magasin' : 'Mon magasin / Profil'}</p><h1 id="magasin-title">{edit ? 'Mise à jour du profil magasin' : 'Profil du magasin'}</h1><p>{edit ? 'Modifiez les informations du magasin connecté.' : 'Consultez les coordonnées et les informations de votre magasin.'}</p></div>{!edit && profile && !error && <Link className="magasin-action" to="/administration/magasin">Modifier le profil</Link>}</header>
+    <header className="reference-heading"><div><p className="smtp-breadcrumb">{edit ? 'Administration / Profil magasin' : 'Mon magasin / Profil'}</p><h1 id="magasin-title">{edit ? 'Mise à jour du profil magasin' : 'Profil du magasin'}</h1><p>{edit ? 'Modifiez les informations du magasin connecté.' : 'Consultez les coordonnées et les informations de votre magasin.'}</p></div>{!edit && can("store.edit") && profile && !error && <Link className="magasin-action" to="/administration/magasin">Modifier le profil</Link>}</header>
     {loading ? <p className="smtp-message" role="status">Chargement du profil du magasin…</p> : error ? <div className="smtp-message smtp-error" role="alert"><p>{error}</p><button type="button" onClick={reload}>Réessayer</button></div> : profile && (edit ? <MagasinForm key={profile.id} profile={profile} /> : <MagasinDetails profile={profile} />)}
   </section>;
 }
@@ -71,6 +73,7 @@ function MagasinDetails({ profile }) {
 }
 
 function MagasinForm({ profile }) {
+  const can = useAccess();
   const regions = useApiOptions(endpoints.regions);
   const { setProfile } = useMagasin();
   const [saveError, setSaveError] = useState('');
@@ -137,7 +140,7 @@ function MagasinForm({ profile }) {
           return <div className="smtp-field" key={key}><label htmlFor={`magasin-${key}`}>{label}{required && <span aria-hidden="true"> *</span>}</label><input id={`magasin-${key}`} type={type} required={required} min={relation ? 1 : undefined} step={relation ? 1 : undefined} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `magasin-${key}-error` : hint ? `magasin-${key}-hint` : undefined} {...register(key, rules)} />{errors[key] ? <p className="smtp-field-error" id={`magasin-${key}-error`} role="alert">{errors[key].message}</p> : hint && <p className="magasin-hint" id={`magasin-${key}-hint`}>{hint}</p>}</div>;
         })}
       </div>
-      <footer className="smtp-footer magasin-footer"><Link to="/magasin/profil">Voir le profil</Link><button type="submit" disabled={!isDirty || isSubmitting}><Save size={17} aria-hidden="true" />{isSubmitting ? 'Enregistrement…' : 'Enregistrer les modifications'}</button></footer>
+      <footer className="smtp-footer magasin-footer">{can("store.view") && <Link to="/magasin/profil">Voir le profil</Link>}<button type="submit" disabled={!isDirty || isSubmitting}><Save size={17} aria-hidden="true" />{isSubmitting ? 'Enregistrement…' : 'Enregistrer les modifications'}</button></footer>
     </fieldset>
   </form>;
 }

@@ -1,3 +1,4 @@
+import { useAccess } from '../auth/useAccess';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Mail, Save } from 'lucide-react';
@@ -23,6 +24,7 @@ function errorMessage(error, action) {
 }
 
 export default function SmtpConfiguration() {
+  const can = useAccess();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -61,6 +63,7 @@ export default function SmtpConfiguration() {
   }, [attempt, reset]);
 
   async function save(values) {
+    if (!can("settings.edit")) return;
     setSaveError('');
     setSaved(false);
     const payload = { ...values, host: values.host.trim(), username: values.username.trim(), from_email: values.from_email.trim() };
@@ -94,7 +97,7 @@ export default function SmtpConfiguration() {
         <div className="smtp-card-heading"><Mail size={22} aria-hidden="true" /><div><h2>Serveur de messagerie</h2><p>Les champs marqués d’un astérisque sont obligatoires.</p></div></div>
         {saveError && <p role="alert" className="smtp-message smtp-error">{saveError}</p>}
         {saved && <p role="status" className="smtp-message smtp-success">Configuration SMTP enregistrée.</p>}
-        <fieldset disabled={isSubmitting}>
+        <fieldset disabled={isSubmitting || !can("settings.edit")}>
           <legend className="sr-only">Paramètres SMTP</legend>
           <div className="smtp-grid">
             {fields.map(({ key, label, rules, ...props }) => <div className="smtp-field" key={key}>
@@ -106,7 +109,7 @@ export default function SmtpConfiguration() {
           </div>
           <label className="smtp-active" htmlFor="smtp-actif"><input id="smtp-actif" type="checkbox" {...register('actif')} /><span><strong>Activer l’envoi des e-mails</strong><small>Utiliser cette configuration pour les e-mails du magasin.</small></span></label>
           {errors.actif && <p role="alert" className="smtp-field-error">{errors.actif.message}</p>}
-          <footer className="smtp-footer"><span>{missing ? 'Nouvelle configuration' : isDirty ? 'Modifications non enregistrées' : 'Configuration à jour'}</span><button type="submit" disabled={isSubmitting || (!missing && !isDirty)}><Save size={17} aria-hidden="true" />{isSubmitting ? 'Enregistrement…' : missing ? 'Enregistrer la configuration' : 'Enregistrer les modifications'}</button></footer>
+          <footer className="smtp-footer"><span>{missing ? 'Nouvelle configuration' : isDirty ? 'Modifications non enregistrées' : 'Configuration à jour'}</span>{can("settings.edit") && <button type="submit" disabled={isSubmitting || (!missing && !isDirty)}><Save size={17} aria-hidden="true" />{isSubmitting ? 'Enregistrement…' : missing ? 'Enregistrer la configuration' : 'Enregistrer les modifications'}</button>}</footer>
         </fieldset>
       </form>}
   </section>;

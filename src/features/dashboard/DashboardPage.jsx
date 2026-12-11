@@ -62,12 +62,13 @@ export default function DashboardPage({ configuration = false, magasinProfile = 
 
   if (!getAccessToken()) return <Navigate to="/login" replace />;
   const allowed = requiredPermission ? can(requiredPermission) : ["dashboard.view", "achats.view", "production.view", "finances.view", "prix.view"].some(can);
+  if (requiredPermission && !allowed) return <Navigate to="/dashboard" replace />;
   return <MagasinProvider><div className="reference-dashboard">
     <Sidebar isOpen={menuOpen} onClose={() => setMenuOpen(false)} onLogout={logout} />
     <div className="reference-workspace">
     <Navbar onLogout={logout} isOpen={menuOpen} onMenuToggle={() => setMenuOpen(value => !value)} />
     <main id="main" className="reference-main">
-      {!allowed ? <div role="alert"><h1>Accès non autorisé</h1><p>Vous ne disposez pas des permissions nécessaires pour consulter cette page.</p></div> : modulesActions ? <ModulesActions /> : userProfile ? <UserProfile /> : rolesPermissions ? <RolesPermissions /> : createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
+      {!allowed ? <header className="reference-heading"><h1>Bienvenue</h1></header> : modulesActions ? <ModulesActions /> : userProfile ? <UserProfile /> : rolesPermissions ? <RolesPermissions /> : createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
       {can("dashboard.view") && <><header id="overview" className="reference-heading">
         <div><h1>Tableau de bord</h1><p>Campagne 2026/2027 · données de démonstration, fictives</p></div>
         {can("achats.create") && <button type="button" className="reference-new-purchase">Nouvel achat</button>}

@@ -1,3 +1,4 @@
+import { useAccess } from './useAccess';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Save, UserRound } from 'lucide-react';
@@ -24,6 +25,7 @@ function formValues(user) {
 }
 
 export default function UserProfile() {
+  const can = useAccess();
   const user = getSessionUser();
   const { profile } = useMagasin();
   const [saved, setSaved] = useState(false);
@@ -55,6 +57,7 @@ export default function UserProfile() {
     return () => controller.abort();
   }, [reset, attempt]);
   async function save(values) {
+    if (!can("profile.edit")) return;
     setSaved(false);
     setSaveError('');
     const payload = Object.fromEntries(Object.keys(defaults).filter(key => dirtyFields[key]).map(key => [key, values[key] instanceof File ? values[key] : key === 'telephone' ? internationalPhone(values[key]) : values[key].trim()]));
@@ -86,7 +89,7 @@ export default function UserProfile() {
   ];
 
   return <section className="smtp-settings" aria-labelledby="profile-title">
-    <header className="reference-heading"><div><h1 id="profile-title">{editing ? 'Modifier mon profil' : 'Mon profil'}</h1><p>{editing ? 'Modifiez les informations de votre compte connecté.' : 'Consultez les informations de votre compte connecté.'}</p></div>{!editing && !loading && !loadError && user && <button type="button" className="magasin-action" onClick={() => { reset(formValues(user)); setSaved(false); setSaveError(''); setEditing(true); }}>Modifier mon profil</button>}</header>
+    <header className="reference-heading"><div><h1 id="profile-title">{editing ? 'Modifier mon profil' : 'Mon profil'}</h1><p>{editing ? 'Modifiez les informations de votre compte connecté.' : 'Consultez les informations de votre compte connecté.'}</p></div>{can("profile.edit") && !editing && !loading && !loadError && user && <button type="button" className="magasin-action" onClick={() => { reset(formValues(user)); setSaved(false); setSaveError(''); setEditing(true); }}>Modifier mon profil</button>}</header>
     {loading && <p className="smtp-message" role="status">Chargement de votre profil…</p>}
     {loadError && <div className="smtp-message smtp-error" role="alert"><p>{loadError}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Réessayer</button></div>}
     {saved && <p className="smtp-message smtp-success" role="status">Votre profil a été mis à jour.</p>}
@@ -94,7 +97,7 @@ export default function UserProfile() {
       <div className="magasin-identity">{user?.photo ? <img src={user.photo} alt="Photo de profil" className="magasin-logo" /> : <UserRound size={40} aria-hidden="true" />}<div><h2>{[user?.prenoms, user?.nom || user?.name].filter(Boolean).join(' ') || 'Mon compte'}</h2><p>{label(user?.role)}</p></div></div>
       <dl className="magasin-details">{[['Nom', user?.nom || user?.name], ['Prénoms', user?.prenoms], ['Adresse e-mail', user?.email], ['Téléphone', user?.telephone || user?.phone], ...fields].map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{label(value)}</dd></div>)}</dl>
     </div>}
-    {editing && <form className="smtp-form" noValidate onSubmit={handleSubmit(save)} onChange={() => setSaved(false)}>
+    {can("profile.edit") && editing && <form className="smtp-form" noValidate onSubmit={handleSubmit(save)} onChange={() => setSaved(false)}>
       {saveError && <p className="smtp-message smtp-error" role="alert">{saveError}</p>}
       <fieldset disabled={loading || Boolean(loadError) || isSubmitting || !user}><legend className="sr-only">Informations personnelles</legend><div className="smtp-grid">
         {[['nom', 'Nom', 'text', 'family-name'], ['prenoms', 'Prénoms', 'text', 'given-name'], ['email', 'Adresse e-mail', 'email', 'email']].map(([key, name, type, autoComplete]) => <div className="smtp-field" key={key}>

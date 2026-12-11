@@ -1,3 +1,4 @@
+import { useAccess } from '../auth/useAccess';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Layers, Plus, Search } from 'lucide-react';
@@ -14,6 +15,7 @@ import './roles-permissions.css';
 import './modules-actions.css';
 
 export default function ModulesActions() {
+  const can = useAccess();
   const catalog = useApiOptions(endpoints.permissionModules);
   const [newModule, setNewModule] = useState(true);
   const [search, setSearch] = useState('');
@@ -40,6 +42,7 @@ export default function ModulesActions() {
   }
 
   async function registerAll() {
+    if (!can("permissions.create")) return;
     setRegistering(true);
     setMessage('');
     setServerError('');
@@ -58,6 +61,7 @@ export default function ModulesActions() {
   }
 
   async function create(values) {
+    if (!can("permissions.create")) return;
     setMessage('');
     setServerError('');
     const payload = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim()]));
@@ -76,16 +80,16 @@ export default function ModulesActions() {
 
   return <section className="smtp-settings" aria-labelledby="modules-title">
     <header className="reference-heading"><div><p className="smtp-breadcrumb">Administration / Gestion des accès</p><h1 id="modules-title">Modules et actions</h1><p>Catalogue commun à tous les magasins. Les rôles et leurs attributions restent propres à chaque magasin.</p></div></header>
-    <div className="access-card"><h2>Modules de l’application</h2><p className="access-note">Enregistrez les {applicationModules.length} modules et leurs {applicationModules.reduce((sum, group) => sum + group.actions.length, 0)} actions dans le catalogue partagé, y compris les modules prévus. Les codes existants seront conservés.</p><details><summary>Voir les modules et actions à enregistrer</summary><ul>{applicationModules.map(group => <li key={group.module}><strong>{group.libelle}</strong> : {group.actions.map(action => action.libelle.split(' — ')[0]).join(', ')}.</li>)}</ul></details><button type="button" className="access-heading-action" disabled={busy || catalog.loading || Boolean(catalog.error)} onClick={registerAll}>{registering ? 'Enregistrement…' : 'Enregistrer tous les modules et actions'}</button>{registering && <p role="status">{progress ? `${progress.created + progress.skipped} / ${progress.total} actions traitées.` : 'Vérification du catalogue partagé…'}</p>}</div>
+    <div className="access-card"><h2>Modules de l’application</h2><p className="access-note">Enregistrez les {applicationModules.length} modules et leurs {applicationModules.reduce((sum, group) => sum + group.actions.length, 0)} actions dans le catalogue partagé, y compris les modules prévus. Les codes existants seront conservés.</p><details><summary>Voir les modules et actions à enregistrer</summary><ul>{applicationModules.map(group => <li key={group.module}><strong>{group.libelle}</strong> : {group.actions.map(action => action.libelle.split(' — ')[0]).join(', ')}.</li>)}</ul></details>{can("permissions.create") && <button type="button" className="access-heading-action" disabled={busy || catalog.loading || Boolean(catalog.error)} onClick={registerAll}>{registering ? 'Enregistrement…' : 'Enregistrer tous les modules et actions'}</button>}{registering && <p role="status">{progress ? `${progress.created + progress.skipped} / ${progress.total} actions traitées.` : 'Vérification du catalogue partagé…'}</p>}</div>
     {message && <p className="smtp-message smtp-success" role="status">{message}</p>}
     {serverError && <p className="smtp-message smtp-error" role="alert">{serverError}</p>}
     <div className="access-layout">
       <section className="access-card" aria-labelledby="modules-catalog-title">
         <div className="access-card-title"><Layers size={20} aria-hidden="true" /><h2 id="modules-catalog-title">Catalogue des modules</h2><span className="access-count">{names.length}</span></div>
         <label className="access-search"><span className="sr-only">Rechercher un module ou une action</span><Search size={17} aria-hidden="true" /><input type="search" placeholder="Rechercher…" value={search} onChange={event => setSearch(event.target.value)} /></label>
-        {catalog.loading ? <p className="access-empty" role="status">Chargement des modules…</p> : catalog.error ? <div className="smtp-message smtp-error" role="alert"><p>{catalog.error}</p><button type="button" onClick={catalog.retry}>Réessayer</button></div> : !visible.length ? <p className="access-empty">{names.length ? 'Aucun résultat pour cette recherche.' : 'Aucun module. Créez un module avec sa première action.'}</p> : <div className="modules-catalog">{visible.map(name => <article className="modules-group" key={name}><h3>{name}</h3><ul>{groups.get(name).map(action => <li key={action.id}><strong>{action.libelle}</strong><small>{action.code}</small></li>)}</ul><button type="button" disabled={busy} onClick={() => { setNewModule(false); reset({ module: name, code: '', libelle: '' }); setMessage(''); setServerError(''); setFocus('libelle'); }}><Plus size={16} aria-hidden="true" />Ajouter une action</button></article>)}</div>}
+        {catalog.loading ? <p className="access-empty" role="status">Chargement des modules…</p> : catalog.error ? <div className="smtp-message smtp-error" role="alert"><p>{catalog.error}</p><button type="button" onClick={catalog.retry}>Réessayer</button></div> : !visible.length ? <p className="access-empty">{names.length ? 'Aucun résultat pour cette recherche.' : 'Aucun module. Créez un module avec sa première action.'}</p> : <div className="modules-catalog">{visible.map(name => <article className="modules-group" key={name}><h3>{name}</h3><ul>{groups.get(name).map(action => <li key={action.id}><strong>{action.libelle}</strong><small>{action.code}</small></li>)}</ul>{can("permissions.create") && <button type="button" disabled={busy} onClick={() => { setNewModule(false); reset({ module: name, code: '', libelle: '' }); setMessage(''); setServerError(''); setFocus('libelle'); }}><Plus size={16} aria-hidden="true" />Ajouter une action</button>}</article>)}</div>}
       </section>
-      <section className="access-card access-editor" aria-labelledby="module-form-title">
+      {can("permissions.create") && <section className="access-card access-editor" aria-labelledby="module-form-title">
         <div className="modules-modes"><button type="button" aria-pressed={newModule} disabled={busy} onClick={() => changeMode(true)}>Nouveau module</button><button type="button" aria-pressed={!newModule} disabled={busy || !names.length} onClick={() => changeMode(false)}>Nouvelle action</button></div>
         <h2 id="module-form-title">{newModule ? 'Créer un module et sa première action' : 'Ajouter une action à un module'}</h2>
         <form noValidate onSubmit={handleSubmit(create)}>
@@ -94,7 +98,7 @@ export default function ModulesActions() {
             {[['libelle', 'Libellé de l’action', 150, 'Ex. : Consulter les stocks'], ['code', 'Code unique de l’action', 80, 'Ex. : stocks.consulter']].map(([key, name, max, placeholder]) => <div className="smtp-field" key={key}><label htmlFor={`action-${key}`}>{name} *</label><input id={`action-${key}`} maxLength={max} placeholder={placeholder} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `action-${key}-error` : undefined} {...register(key, { required: `Renseignez le champ « ${name} ».`, validate: value => Boolean(value.trim()) || `Renseignez le champ « ${name} ».`, maxLength: { value: max, message: `${max} caractères maximum.` } })} />{errors[key] && <p id={`action-${key}-error`} className="smtp-field-error" role="alert">{errors[key].message}</p>}</div>)}
           </div><div className="access-editor-footer"><span>Les champs * sont obligatoires.</span><button type="submit" className="access-save" disabled={busy || catalog.loading || Boolean(catalog.error)}><Plus size={16} aria-hidden="true" />{isSubmitting ? 'Création…' : newModule ? 'Créer le module et l’action' : 'Créer l’action'}</button></div></fieldset>
         </form>
-      </section>
+      </section>}
     </div>
   </section>;
 }
