@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const campaign = { id: 0, code: '2026/2027', date_debut: '2026-10-01', date_fin: '2027-09-30', statut: 'preparation', magasin_id: 1, user_id: 7, created_at: '2026-12-11T10:00:00Z' };
-const allRights = ['campagnes.view', 'campagnes.create', 'campagnes.edit', 'campagnes.delete', 'campagnes.close'];
+const allRights = ['campaigns.view', 'campaigns.create', 'campaigns.edit', 'campaigns.delete'];
 async function session(page, permissions = allRights) {
   await page.addInitScript(permissions => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'campaign-token', expiresAt: Date.now() + 3600000, user: { nom: 'Responsable', permissions } })), permissions);
 }
@@ -56,6 +56,10 @@ test('campagnes : création, validation et refus serveur sans perte de saisie', 
   await page.getByRole('button', { name: 'Créer la campagne' }).click();
   await expect(page.getByText(/La date de fin doit/)).toBeVisible();
   expect(writes).toBe(0);
+  await page.getByLabel('Date de fin *').fill('2026-10-01');
+  await page.getByRole('button', { name: 'Créer la campagne' }).click();
+  await expect(page.getByText(/La date de fin doit/)).toBeVisible();
+  expect(writes).toBe(0);
   await page.getByLabel('Date de fin *').fill('2027-09-30');
   await page.getByRole('button', { name: 'Créer la campagne' }).click();
   await expect(page.getByText('Ce code existe déjà.')).toBeVisible();
@@ -91,7 +95,7 @@ test('campagnes : terminer et supprimer avec confirmation, conserver les erreurs
   let deletes = 0;
   let patches = 0;
   await page.route('**/api/v1/campagnes/0/', route => {
-    if (route.request().method() === 'PATCH') { patches++; expect(route.request().postDataJSON()).toEqual({ statut: 'terminee' }); current = { ...current, statut: 'terminee' }; }
+    if (route.request().method() === 'PATCH') { patches++; expect(route.request().postDataJSON()).toEqual({ statut: 'cloturee' }); current = { ...current, statut: 'cloturee' }; }
     if (route.request().method() === 'DELETE') { deletes++; return deletes === 1 ? route.fulfill({ status: 409, json: { detail: 'La campagne contient des achats.' } }) : route.fulfill({ status: 204 }); }
     return route.fulfill({ json: current });
   });
@@ -114,7 +118,7 @@ test('campagnes : terminer et supprimer avec confirmation, conserver les erreurs
 });
 
 test('campagnes : consultation seule et routes protégées', async ({ page }) => {
-  await session(page, ['campagnes.view']);
+  await session(page, ['campaigns.view']);
   let writes = 0;
   await page.route(/\/api\/v1\/campagnes\/.*$/, route => {
     if (route.request().method() !== 'GET') writes++;
@@ -142,6 +146,16 @@ test('campagnes : menu masqué sans droit et aucune requête', async ({ page }) 
   expect(calls).toBe(0);
 });
 
+test('campagnes : les anciens codes ne donnent aucun accès API', async ({ page }) => {
+  await session(page, ['campagnes.view', 'campagnes.create', 'campagnes.edit', 'campagnes.delete']);
+  let calls = 0;
+  await page.route('**/api/v1/campagnes/**', route => { calls++; return route.fulfill({ json: {} }); });
+  await page.goto('/campagnes');
+  await expect(page).toHaveURL('/dashboard');
+  await expect(page.locator('a[href="/campagnes"]')).toHaveCount(0);
+  expect(calls).toBe(0);
+});
+
 test('campagnes : erreur API, nouvel essai, liste vide et détail absent', async ({ page }) => {
   await session(page);
   let reads = 0;
@@ -156,10 +170,10 @@ test('campagnes : erreur API, nouvel essai, liste vide et détail absent', async
   await expect(page.getByRole('alert')).toContainText('introuvable');
 });
 
-test('campagnes : la permission modifier ne permet pas de terminer', async ({ page }) => {
-  await session(page, ['campagnes.view', 'campagnes.edit']);
+test('campagnes : la modification autorise les statuts accept?s par le serveur', async ({ page }) => {
+  await session(page, ['campaigns.view', 'campaigns.edit']);
   await page.route('**/api/v1/campagnes/0/', route => route.fulfill({ json: campaign }));
   await page.goto('/campagnes/0/modifier');
   await expect(page.getByLabel('Statut *')).toHaveValue('preparation');
-  await expect(page.locator('option[value="terminee"]')).toHaveCount(0);
+  await expect(page.locator('option[value="cloturee"]')).toHaveCount(1);
 });

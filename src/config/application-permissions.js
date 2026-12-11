@@ -4,7 +4,7 @@ const definitions = [
   ['journal_audit', 'Journal d’audit', ['view']],
   ['journal_connexions', 'Journal de connexion', ['view']],
   ['dashboard', 'Tableau de bord', ['view']],
-  ['campagnes', 'Campagnes', [...crud, 'close']],
+  ['campaigns', 'Campagnes', crud],
   ['planteurs', 'Planteurs et fournisseurs', crud],
   ['achats', 'Achats et pesées', [...crud, 'weigh']],
   ['stocks', 'Stocks et magasins', [...crud, 'transfer', 'inventory']],

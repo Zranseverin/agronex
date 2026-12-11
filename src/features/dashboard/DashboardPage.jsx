@@ -55,7 +55,7 @@ export default function DashboardPage({ configuration = false, magasinProfile = 
     authApi.me().then(data => { if (active) updateSessionUser(data); }).catch(() => {});
     return () => { active = false; };
   }, []);
-  const requiredPermission = campaignMode ? `campagnes.${campaignMode === 'create' ? 'create' : campaignMode === 'edit' ? 'edit' : 'view'}` : journal ? (journal === 'audit' ? 'journal_audit.view' : 'journal_connexions.view') : modulesActions ? "permissions.view" : userProfile ? "profile.view" : rolesPermissions ? "roles.view" : createUser ? "accounts.create" : magasinProfile ? (editMagasin ? "store.edit" : "store.view") : configuration ? "settings.view" : null;
+  const requiredPermission = campaignMode ? `campaigns.${campaignMode === 'create' ? 'create' : campaignMode === 'edit' ? 'edit' : 'view'}` : journal ? (journal === 'audit' ? 'journal_audit.view' : 'journal_connexions.view') : modulesActions ? "permissions.view" : userProfile ? "profile.view" : rolesPermissions ? "roles.view" : createUser ? "accounts.create" : magasinProfile ? (editMagasin ? "store.edit" : "store.view") : configuration ? "settings.view" : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   function logout() {

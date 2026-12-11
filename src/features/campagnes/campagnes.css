@@ -5,5 +5,5 @@
 .campagne-primary:hover { color: var(--reference-brand); }
 .campagne-danger { color: var(--reference-red); border-color: #edbaba; }
 .campagne-en_cours { color: #166534; background: #dcfce7; }
-.campagne-terminee { color: #475569; background: #f1f5f9; }
+.campagne-cloturee { color: #475569; background: #f1f5f9; }
 @media (max-width: 600px) { .campagne-actions { width: 100%; } .campagne-actions > * { flex: 1; } }
