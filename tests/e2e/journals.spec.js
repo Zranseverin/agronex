@@ -122,7 +122,7 @@ test('les permissions des deux modules peuvent être attribuées à un rôle', a
   await page.getByRole('checkbox', { name: /Consulter le journal d’audit/ }).check();
   await page.getByRole('checkbox', { name: /Consulter le journal de connexion/ }).check();
   await page.getByRole('button', { name: 'Enregistrer le rôle' }).click();
-  await expect(page.getByRole('status')).toContainText('Rôle enregistré.');
+  await expect(page.getByRole('status').filter({ hasText: 'Rôle enregistré.' })).toBeVisible();
   expect(payload).toEqual({ libelle: 'Contrôleur', permission_ids: [91, 92] });
 });
 
