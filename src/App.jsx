@@ -16,11 +16,13 @@ export default function App() {
         <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/mon-profil" element={<DashboardPage userProfile />} />
         <Route path="/administration/configuration" element={<DashboardPage configuration />} />
         <Route path="/magasin/profil" element={<DashboardPage magasinProfile />} />
         <Route path="/administration/magasin" element={<DashboardPage magasinProfile editMagasin />} />
         <Route path="/administration/comptes/nouveau" element={<DashboardPage createUser />} />
         <Route path="/administration/roles" element={<DashboardPage rolesPermissions />} />
+        <Route path="/administration/modules-actions" element={<DashboardPage modulesActions />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
       </Suspense>

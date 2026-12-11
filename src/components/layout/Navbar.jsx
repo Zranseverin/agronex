@@ -12,6 +12,12 @@ function displayName(value) {
 
 export default function Navbar({ onLogout, isOpen, onMenuToggle }) {
   const [accountOpen, setAccountOpen] = useState(false);
+  const [, refreshUser] = useState(0);
+  useEffect(() => {
+    const refresh = () => refreshUser(value => value + 1);
+    window.addEventListener('agronex:user-updated', refresh);
+    return () => window.removeEventListener('agronex:user-updated', refresh);
+  }, []);
   const accountRef = useRef(null);
   const accountButtonRef = useRef(null);
   const user = getSessionUser();
@@ -55,6 +61,7 @@ export default function Navbar({ onLogout, isOpen, onMenuToggle }) {
               <div><dt>Rôle</dt><dd>{role}</dd></div>
               <div><dt>Magasin</dt><dd>{magasin}</dd></div>
             </dl>
+            <Link className="reference-account-link" to="/mon-profil" onClick={() => setAccountOpen(false)}><UserRound size={16} aria-hidden="true" />Mon profil</Link>
             <Link className="reference-account-link" to="/magasin/profil" onClick={() => setAccountOpen(false)}><Store size={16} aria-hidden="true" />Profil du magasin</Link>
             <button type="button" onClick={() => { setAccountOpen(false); onLogout(); }}><LogOut size={16} aria-hidden="true" />Se déconnecter</button>
           </div>}

@@ -9,6 +9,8 @@ import { MagasinProvider } from '../administration/MagasinContext';
 import MagasinProfile from '../administration/MagasinProfile';
 import CreateUser from '../administration/CreateUser';
 import RolesPermissions from '../administration/RolesPermissions';
+import UserProfile from '../auth/UserProfile';
+import ModulesActions from '../administration/ModulesActions';
 
 const metrics = [
   ['Achats du jour', '1 000 000 FCFA', '500 kg de café', 'teal'],
@@ -37,7 +39,7 @@ const financing = [
   ['Quantité livrée', '300 kg'], ['Quantité non livrée', '200 kg'],
 ];
 
-export default function DashboardPage({ configuration = false, magasinProfile = false, editMagasin = false, createUser = false, rolesPermissions = false }) {
+export default function DashboardPage({ configuration = false, magasinProfile = false, editMagasin = false, createUser = false, rolesPermissions = false, userProfile = false, modulesActions = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   function logout() {
@@ -50,7 +52,7 @@ export default function DashboardPage({ configuration = false, magasinProfile = 
     <div className="reference-workspace">
     <Navbar onLogout={logout} isOpen={menuOpen} onMenuToggle={() => setMenuOpen(value => !value)} />
     <main id="main" className="reference-main">
-      {rolesPermissions ? <RolesPermissions /> : createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
+      {modulesActions ? <ModulesActions /> : userProfile ? <UserProfile /> : rolesPermissions ? <RolesPermissions /> : createUser ? <CreateUser /> : magasinProfile ? <MagasinProfile edit={editMagasin} /> : configuration ? <SmtpConfiguration /> : <>
       <header id="overview" className="reference-heading">
         <div><h1>Tableau de bord</h1><p>Campagne 2026/2027 · données de démonstration, fictives</p></div>
         <button type="button" className="reference-new-purchase">Nouvel achat</button>

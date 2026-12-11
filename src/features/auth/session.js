@@ -1,5 +1,12 @@
 const SESSION_KEY = 'agronex.auth';
 
+export function updateSessionUser(user) {
+  if (!getAccessToken()) throw new Error('Votre session a expiré. Reconnectez-vous.');
+  const session = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, user: { ...session.user, ...user } }));
+  window.dispatchEvent(new Event('agronex:user-updated'));
+}
+
 export function clearSession() {
   sessionStorage.removeItem(SESSION_KEY);
 }

@@ -22,6 +22,7 @@ const administrationItems = [
   { label: 'Mise à jour du profil magasin', icon: Store, target: '/administration/magasin' },
   { label: 'Création de compte', icon: UserPlus, target: '/administration/comptes/nouveau' },
   { label: 'Rôles et permissions', icon: ShieldCheck, target: '/administration/roles' },
+  { label: 'Modules et actions', icon: Settings, target: '/administration/modules-actions' },
 ];
 
 export default function Sidebar({ isOpen, onClose, onLogout }) {
