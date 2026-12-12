@@ -1,22 +1,19 @@
 ﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Mail } from 'lucide-react';
 import AuthLayout from '../../components/layout/AuthLayout';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 import Alert from '../../components/ui/Alert';
-import { loginSchema } from './schemas/login.schema';
+import { emailRules } from './validation';
 import { authApi } from './api/auth.api';
 
-const schema = loginSchema.pick({ email: true });
 
 export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState('');
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(schema),
     defaultValues: { email: '' },
   });
 
@@ -44,7 +41,7 @@ export default function ForgotPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
           {serverError && <Alert>{serverError}</Alert>}
-          <Input id="recovery-email" label="Adresse e-mail" type="email" autoComplete="email" required placeholder="nom@exemple.com" error={errors.email?.message} className="min-h-12 rounded-md border-neutral-300 bg-brand-soft text-base focus:border-brand focus:outline-brand" {...register('email')} />
+          <Input id="recovery-email" label="Adresse e-mail" type="email" autoComplete="email" required placeholder="nom@exemple.com" error={errors.email?.message} className="min-h-12 rounded-md border-neutral-300 bg-brand-soft text-base focus:border-brand focus:outline-brand" {...register('email', emailRules)} />
           <Button type="submit" loading={isSubmitting} className="min-h-12 w-full rounded-md bg-brand text-sm hover:bg-brand-dark focus-visible:outline-brand">{isSubmitting ? 'Envoi en cours…' : 'Envoyer le lien'}</Button>
         </form>
       )}

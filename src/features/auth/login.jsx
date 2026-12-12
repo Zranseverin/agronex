@@ -1,13 +1,12 @@
 ﻿import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Alert from '../../components/ui/Alert';
 import Input from '../../components/ui/Input';
 import { ApiError } from '../../api/errors';
-import { loginSchema } from './schemas/login.schema';
+import { emailRules, loginPasswordRules } from './validation';
 import { authApi } from './api/auth.api';
 
 function errorMessage(error) {
@@ -23,7 +22,6 @@ export default function LoginForm() {
   const [serverError, setServerError] = useState('');
   const navigate = useNavigate();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '', remember: false },
   });
 
@@ -40,11 +38,11 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       {serverError && <Alert>{serverError}</Alert>}
-      <Input id="email" label={<>Adresse email <span className="text-red-600">*</span></>} required type="email" autoComplete="username" placeholder="nom@exemple.com" error={errors.email?.message} className="min-h-12 rounded-md border-neutral-300 bg-brand-soft text-base focus:border-brand focus:outline-brand" {...register('email')} />
+      <Input id="email" label={<>Adresse email <span className="text-red-600">*</span></>} required type="email" autoComplete="username" placeholder="nom@exemple.com" error={errors.email?.message} className="min-h-12 rounded-md border-neutral-300 bg-brand-soft text-base focus:border-brand focus:outline-brand" {...register('email', emailRules)} />
       <div>
         <label htmlFor="password" className="mb-2 block text-sm font-semibold text-slate-700">Mot de passe <span className="text-red-600">*</span></label>
         <div className="relative">
-          <Input id="password" required type={visible ? 'text' : 'password'} autoComplete="current-password" placeholder="Votre mot de passe" error={errors.password?.message} className="min-h-12 rounded-md border-neutral-300 bg-brand-soft pr-12 text-base focus:border-brand focus:outline-brand" {...register('password')} />
+          <Input id="password" required type={visible ? 'text' : 'password'} autoComplete="current-password" placeholder="Votre mot de passe" error={errors.password?.message} className="min-h-12 rounded-md border-neutral-300 bg-brand-soft pr-12 text-base focus:border-brand focus:outline-brand" {...register('password', loginPasswordRules)} />
           <button type="button" onClick={() => setVisible(value => !value)} aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={visible} className="absolute top-0.5 right-1 flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-slate-500 focus-visible:outline-2 focus-visible:outline-brand">{visible ? <EyeOff aria-hidden="true" size={19} /> : <Eye aria-hidden="true" size={19} />}</button>
         </div>
       </div>
