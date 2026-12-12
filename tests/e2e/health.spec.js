@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('chaque page démarre et se recharge sans erreur JavaScript ou fichier manquant', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({ accessToken: 'health-token', expiresAt: Date.now() + 3600000, user: { permissions: ['dashboard.view'] } })));
+  await page.route('**/api/v1/auth/me/', route => route.fulfill({ json: { permissions: ['dashboard.view'] } }));
   const errors = [];
   page.on('pageerror', error => errors.push(`JavaScript: ${error.message}`));
   page.on('console', message => {

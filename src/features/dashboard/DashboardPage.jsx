@@ -61,7 +61,11 @@ export default function DashboardPage({ configuration = false, magasinProfile = 
         if (signal.aborted || token !== getAccessToken() || !user) return;
         const current = getSessionUser();
         if (current?.id != null && user.id !== current.id) return;
-        if (!Array.isArray(user.permissions) && !Object.hasOwn(user, 'role') && !Object.hasOwn(user, 'is_superuser')) return;
+        // Un profil sans liste de droits ne décrit pas les autorisations du rôle.
+        if (!Array.isArray(user.permissions) && !Array.isArray(user.role?.permissions)) {
+          if (typeof user.is_superuser === 'boolean') updateSessionUser({ is_superuser: user.is_superuser });
+          return;
+        }
         updateSessionUser({
           role: user.role ?? null,
           permissions: user.permissions ?? [],
