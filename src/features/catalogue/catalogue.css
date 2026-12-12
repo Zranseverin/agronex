@@ -1,0 +1,5 @@
+.journal-table.catalog-table td { min-width: 0; }
+@media (max-width: 480px) {
+  .journal-table.catalog-table :is(td, th) { padding: 8px 4px; font-size: 12px; }
+  .catalog-table .journal-button { padding: 6px; font-size: 12px; min-height: 44px; }
+}
