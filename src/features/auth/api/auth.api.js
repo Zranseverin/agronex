@@ -8,7 +8,7 @@ export const authApi = {
     saveSession(data);
     return data;
   },
-  me: () => apiClient.get(endpoints.auth.me),
+  me: options => apiClient.get(endpoints.auth.me, options),
   logout: () => apiClient.post(endpoints.auth.logout),
   forgotPassword: ({ email }) => apiClient.post(endpoints.auth.forgotPassword, { email }),
   resetPassword: ({ token, password, password_confirmation }) => apiClient.post(endpoints.auth.resetPassword, {

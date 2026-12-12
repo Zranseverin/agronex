@@ -58,3 +58,25 @@ for (const prices of [false, true]) {
     expect(writes[1][1]).toEqual(prices ? { prix_fcfa_kg: 2900 } : { libelle: 'Cacao brut' });
   });
 }
+
+test('menu actualisé avec les droits du rôle sur une session déjà ouverte', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('agronex.auth', JSON.stringify({
+    accessToken: 'test', expiresAt: Date.now() + 3600000,
+    user: { id: 1, role: { permissions: ['dashboard.view'] } },
+  })));
+  let permissions = ['dashboard.view', 'produits.view', 'campaigns.view', 'prix.view'];
+  await page.route('**/auth/me/', route => route.fulfill({
+    json: { id: 1, role: { permissions: permissions.map(code => ({ code })) } },
+  }));
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem('agronex.auth')).user.role.permissions.length)).toBe(4);
+  const menu = page.getByRole('button', { name: 'Ouvrir le menu' });
+  if (await menu.isVisible()) await menu.click();
+  for (const name of ['Produits', 'Campagnes', 'Prix des campagnes']) {
+    await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+  }
+  permissions = ['dashboard.view'];
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.getByRole('link', { name: 'Produits', exact: true })).toHaveCount(0);
+});

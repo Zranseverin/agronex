@@ -1,4 +1,11 @@
 const SESSION_KEY = 'agronex.auth';
+let lastLogin = 0;
+
+export function hasFreshLoginPermissions() {
+  const user = getSessionUser();
+  return Date.now() - lastLogin < 5000 && (user?.is_superuser === true ||
+    Array.isArray(user?.permissions) || Array.isArray(user?.role?.permissions));
+}
 
 export function updateSessionUser(user) {
   if (!getAccessToken()) throw new Error('Votre session a expiré. Reconnectez-vous.');
@@ -8,6 +15,7 @@ export function updateSessionUser(user) {
 }
 
 export function clearSession() {
+  lastLogin = 0;
   sessionStorage.removeItem(SESSION_KEY);
 }
 
@@ -25,6 +33,7 @@ export function saveSession(data) {
     user: data.user,
     expiresAt: Date.now() + data.expires_in * 1000,
   }));
+  lastLogin = Date.now();
 }
 
 export function getAccessToken() {

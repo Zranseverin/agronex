@@ -1,5 +1,5 @@
 import { authApi } from '../auth/api/auth.api';
-import { getSessionUser, updateSessionUser } from '../auth/session';
+import { getSessionUser, hasFreshLoginPermissions, updateSessionUser } from '../auth/session';
 import { getAccessToken } from '../auth/session';
 import { useAccess } from '../auth/useAccess';
 import { useEffect, useState } from 'react';
@@ -48,12 +48,36 @@ export default function DashboardPage({ configuration = false, magasinProfile = 
   'use no memo';
   const can = useAccess();
   useEffect(() => {
-    const user = getSessionUser();
-    if (!user || user.is_superuser === true || Array.isArray(user.permissions) || Array.isArray(user.role?.permissions)) return;
-    let active = true;
-    authApi.me().then(data => { if (active) updateSessionUser(data); }).catch(() => {});
-    return () => { active = false; };
-  }, []);
+    const token = getAccessToken();
+    if (!token || userProfile) return;
+    let controller;
+    async function refreshAccess() {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
+      try {
+        const data = await authApi.me({ signal });
+        const user = data?.user ?? data;
+        if (signal.aborted || token !== getAccessToken() || !user) return;
+        const current = getSessionUser();
+        if (current?.id != null && user.id !== current.id) return;
+        if (!Array.isArray(user.permissions) && !Object.hasOwn(user, 'role') && !Object.hasOwn(user, 'is_superuser')) return;
+        updateSessionUser({
+          role: user.role ?? null,
+          permissions: user.permissions ?? [],
+          is_superuser: user.is_superuser === true,
+        });
+      } catch {
+        // Conserver la session si le profil est temporairement indisponible.
+      }
+    }
+    if (!hasFreshLoginPermissions()) refreshAccess();
+    window.addEventListener('focus', refreshAccess);
+    return () => {
+      controller?.abort();
+      window.removeEventListener('focus', refreshAccess);
+    };
+  }, [userProfile, modulesActions, rolesPermissions]);
   const requiredPermission = permission || (journal ? (journal === 'audit' ? 'journal_audit.view' : 'journal_connexions.view') : modulesActions ? "permissions.view" : userProfile ? "profile.view" : rolesPermissions ? "roles.view" : createUser ? "accounts.create" : magasinProfile ? (editMagasin ? "store.edit" : "store.view") : configuration ? "settings.view" : null);
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();

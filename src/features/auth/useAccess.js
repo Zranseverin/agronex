@@ -11,6 +11,7 @@ export function canAccess(user, code) {
 }
 
 export function useAccess() {
+  'use no memo';
   const [, refresh] = useState(0);
   useEffect(() => {
     const update = () => refresh(value => value + 1);
