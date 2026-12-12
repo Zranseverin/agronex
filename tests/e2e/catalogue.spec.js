@@ -64,7 +64,7 @@ test('menu actualisé avec les droits du rôle sur une session déjà ouverte', 
     accessToken: 'test', expiresAt: Date.now() + 3600000,
     user: { id: 1, role: { permissions: ['dashboard.view'] } },
   })));
-  let permissions = ['dashboard.view', 'produits.view', 'campaigns.view', 'prix.view'];
+  let permissions = ['dashboard.view', 'products.view', 'campaigns.view', 'prices.view'];
   await page.route('**/auth/me/', route => route.fulfill({
     json: { id: 1, role: { permissions: permissions.map(code => ({ code })) } },
   }));
@@ -76,7 +76,8 @@ test('menu actualisé avec les droits du rôle sur une session déjà ouverte', 
   for (const name of ['Produits', 'Campagnes', 'Prix des campagnes']) {
     await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
   }
-  permissions = ['dashboard.view'];
+  permissions = ['dashboard.view', 'produits.view', 'prix.view'];
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.getByRole('link', { name: 'Produits', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Prix des campagnes', exact: true })).toHaveCount(0);
 });

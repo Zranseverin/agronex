@@ -34,16 +34,16 @@ export default function App() {
         <Route path="/campagnes/nouvelle" element={<DashboardPage permission="campaigns.create"><CampaignCreate /></DashboardPage>} />
         <Route path="/campagnes/:id" element={<DashboardPage permission="campaigns.view"><CampaignView /></DashboardPage>} />
         <Route path="/campagnes/:id/modifier" element={<DashboardPage permission="campaigns.edit"><CampaignEdit /></DashboardPage>} />
-        <Route path="/produits" element={<DashboardPage permission="produits.view"><CatalogPage Page={ProductList} /></DashboardPage>} />
-        <Route path="/produits/nouveau" element={<DashboardPage permission="produits.create"><CatalogPage Page={ProductCreate} /></DashboardPage>} />
-        <Route path="/produits/:recordId" element={<DashboardPage permission="produits.view"><CatalogPage Page={ProductView} /></DashboardPage>} />
-        <Route path="/produits/:recordId/modifier" element={<DashboardPage permission="produits.edit"><CatalogPage Page={ProductEdit} /></DashboardPage>} />
-        <Route path="/produits/:recordId/remplacer" element={<DashboardPage permission="produits.edit"><CatalogPage Page={ProductEdit} replace /></DashboardPage>} />
-        <Route path="/prix/:id?" element={<DashboardPage permission="prix.view"><CatalogPage prices Page={PriceList} /></DashboardPage>} />
-        <Route path="/prix/:id/nouveau" element={<DashboardPage permission="prix.create"><CatalogPage prices Page={PriceCreate} /></DashboardPage>} />
-        <Route path="/prix/:id/produits/:recordId" element={<DashboardPage permission="prix.view"><CatalogPage prices Page={PriceView} /></DashboardPage>} />
-        <Route path="/prix/:id/produits/:recordId/modifier" element={<DashboardPage permission="prix.edit"><CatalogPage prices Page={PriceEdit} /></DashboardPage>} />
-        <Route path="/prix/:id/produits/:recordId/remplacer" element={<DashboardPage permission="prix.edit"><CatalogPage prices Page={PriceEdit} replace /></DashboardPage>} />
+        <Route path="/produits" element={<DashboardPage permission="products.view"><CatalogPage Page={ProductList} /></DashboardPage>} />
+        <Route path="/produits/nouveau" element={<DashboardPage permission="products.create"><CatalogPage Page={ProductCreate} /></DashboardPage>} />
+        <Route path="/produits/:recordId" element={<DashboardPage permission="products.view"><CatalogPage Page={ProductView} /></DashboardPage>} />
+        <Route path="/produits/:recordId/modifier" element={<DashboardPage permission="products.edit"><CatalogPage Page={ProductEdit} /></DashboardPage>} />
+        <Route path="/produits/:recordId/remplacer" element={<DashboardPage permission="products.edit"><CatalogPage Page={ProductEdit} replace /></DashboardPage>} />
+        <Route path="/prix/:id?" element={<DashboardPage permission="prices.view"><CatalogPage prices Page={PriceList} /></DashboardPage>} />
+        <Route path="/prix/:id/nouveau" element={<DashboardPage permission="prices.create"><CatalogPage prices Page={PriceCreate} /></DashboardPage>} />
+        <Route path="/prix/:id/produits/:recordId" element={<DashboardPage permission="prices.view"><CatalogPage prices Page={PriceView} /></DashboardPage>} />
+        <Route path="/prix/:id/produits/:recordId/modifier" element={<DashboardPage permission="prices.edit"><CatalogPage prices Page={PriceEdit} /></DashboardPage>} />
+        <Route path="/prix/:id/produits/:recordId/remplacer" element={<DashboardPage permission="prices.edit"><CatalogPage prices Page={PriceEdit} replace /></DashboardPage>} />
         <Route path="/mon-profil" element={<DashboardPage userProfile />} />
         <Route path="/administration/configuration" element={<DashboardPage configuration />} />
         <Route path="/magasin/profil" element={<DashboardPage magasinProfile />} />

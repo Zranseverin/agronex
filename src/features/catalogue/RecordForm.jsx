@@ -12,7 +12,7 @@ export default function RecordForm({ prices, path, base, version, method, Fields
   const [confirm, setConfirm] = useState(false);
   const action = confirm ? 'delete' : method;
   const creating = method === 'post';
-  const permission = prices ? 'prix.' : 'produits.';
+  const permission = prices ? 'prices.' : 'products.';
   const can = useAccess();
   const editable = can(permission + 'edit');
   const removable = can(permission + 'delete');
@@ -23,7 +23,7 @@ export default function RecordForm({ prices, path, base, version, method, Fields
   }
   const url = creating ? path : path + encodeURIComponent(recordId) + '/';
   const detail = useData(creating ? null : url, version);
-  const products = useData(prices && creating && can('produits.view') ? endpoints.produits : null, version, true);
+  const products = useData(prices && creating && can('products.view') ? endpoints.produits : null, version, true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const item = detail.data;

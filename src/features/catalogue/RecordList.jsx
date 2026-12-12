@@ -10,7 +10,7 @@ export default function RecordList({ prices, path, version, base }) {
   const notice = state?.notice;
   const [, page] = useSearchParams();
   const can = useAccess();
-  const permission = prices ? 'prix.' : 'produits.';
+  const permission = prices ? 'prices.' : 'products.';
   const { data, error } = useData(path + query, version);
   const items = prices ? data : data?.results;
   const identify = item => prices ? item.produit_id : item.id;

@@ -7,8 +7,8 @@ import './Sidebar.css';
 
 const modules = [
   { permission: 'dashboard.view', label: 'Tableau de bord', icon: LayoutDashboard, target: '#overview' },
-  { permission: 'produits.view', label: 'Produits', icon: Package, target: '/produits' },
-  { permission: 'prix.view', label: 'Prix des campagnes', icon: HandCoins, target: '/prix' },
+  { permission: 'products.view', label: 'Produits', icon: Package, target: '/produits' },
+  { permission: 'prices.view', label: 'Prix des campagnes', icon: HandCoins, target: '/prix' },
   { permission: 'campaigns.view', label: 'Campagnes', icon: CalendarDays, target: '/campagnes' },
   { permission: 'planteurs.view', label: 'Planteurs et fournisseurs', icon: Users },
   { permission: 'achats.view', label: 'Achats et pesées', icon: Scale, target: '#purchases' },
